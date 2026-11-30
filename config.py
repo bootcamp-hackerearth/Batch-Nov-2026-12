@@ -1,0 +1,19 @@
+
+import os
+from dotenv import load_dotenv
+
+
+load_dotenv()
+
+# Pipeline time
+PIPELINE_TIME = os.getenv("PIPELINE_TIME", "04:00")
+
+# KPI thresholds
+ON_TRACK_PCT = int(os.getenv("ON_TRACK_PCT", "98"))
+WATCH_PCT = int(os.getenv("WATCH_PCT", "90"))
+
+# Store comparison threshold
+MIN_FORMAT_STORES = int(os.getenv("MIN_FORMAT_STORES", "3"))
+
+# Business timezone
+TIMEZONE = os.getenv("TIMEZONE", "Asia/Kolkata")
