@@ -1,3 +1,4 @@
+
 class TargetPerFormatAndMonth:
 
     def __init__(
