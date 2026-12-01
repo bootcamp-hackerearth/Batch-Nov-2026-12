@@ -1,21 +1,14 @@
-class Catalogue:
+from dataclasses import dataclass
+from datetime import date
 
-    def __init__(
-        self,
-        kpi_id,
-        version,
-        name,
-        formula,
-        unit,
-        higher_is_better,
-        owner,
-        effective_from
-    ):
-         self.kpi_id=kpi_id
-         self.version=version
-         self.name=name
-         self.formula=formula
-         self.unit=unit
-         self.higher_is_better=higher_is_better
-         self.owner=owner
-         self.effective_from=effective_from
+
+@dataclass
+class Catalogue:
+    kpi_id: str
+    version: int
+    name: str
+    formula: str
+    unit: str
+    higher_is_better: bool
+    owner: str
+    effective_from: date
