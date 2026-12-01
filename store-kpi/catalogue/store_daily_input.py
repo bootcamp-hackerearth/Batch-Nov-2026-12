@@ -17,84 +17,64 @@ class StoreDailyInput:
         self.__in_stock_skus = in_stock_skus
         self.__completeness_flag = completeness_flag
 
-    @property
-    def store_id(self) -> str:
+    def get_store_id(self) -> str:
         return self.__store_id
 
-    @property
-    def business_date(self) -> date:
+    def get_business_date(self) -> date:
         return self.__business_date
 
-    @property
-    def net_sales(self) -> float:
+    def get_net_sales(self) -> float:
         return self.__net_sales
 
-    @property
-    def transactions(self) -> int:
+    def get_transactions(self) -> int:
         return self.__transactions
 
-    @property
-    def footfall(self) -> int:
+    def get_footfall(self) -> int:
         return self.__footfall
 
-    @property
-    def labour_cost(self) -> float:
+    def get_labour_cost(self) -> float:
         return self.__labour_cost
 
-    @property
-    def shrink_value(self) -> float:
+    def get_shrink_value(self) -> float:
         return self.__shrink_value
 
-    @property
-    def active_skus(self) -> int:
+    def get_active_skus(self) -> int:
         return self.__active_skus
 
-    @property
-    def in_stock_skus(self) -> int:
+    def get_in_stock_skus(self) -> int:
         return self.__in_stock_skus
 
-    @property
-    def completeness_flag(self) -> dict:
+    def get_completeness_flag(self) -> dict:
         return self.__completeness_flag
 
-    @store_id.setter
-    def store_id(self, value: str):
+    def set_store_id(self, value: str):
         self.__store_id = value
 
-    @business_date.setter
-    def business_date(self, value: date):
+    def set_business_date(self, value: date):
         self.__business_date = value
 
-    @net_sales.setter
-    def net_sales(self, value: float):
+    def set_net_sales(self, value: float):
         self.__net_sales = value
 
-    @transactions.setter
-    def transactions(self, value: int):
+    def set_transactions(self, value: int):
         self.__transactions = value
 
-    @footfall.setter
-    def footfall(self, value: int):
+    def set_footfall(self, value: int):
         self.__footfall = value
 
-    @labour_cost.setter
-    def labour_cost(self, value: float):
+    def set_labour_cost(self, value: float):
         self.__labour_cost = value
 
-    @shrink_value.setter
-    def shrink_value(self, value: float):
+    def set_shrink_value(self, value: float):
         self.__shrink_value = value
 
-    @active_skus.setter
-    def active_skus(self, value: int):
+    def set_active_skus(self, value: int):
         self.__active_skus = value
 
-    @in_stock_skus.setter
-    def in_stock_skus(self, value: int):
+    def set_in_stock_skus(self, value: int):
         self.__in_stock_skus = value
 
-    @completeness_flag.setter
-    def completeness_flag(self, value: dict):
+    def set_completeness_flag(self, value: dict):
         self.__completeness_flag = value
 
 if __name__ == "__main__":
@@ -111,15 +91,15 @@ if __name__ == "__main__":
         completeness_flag={"net_sales": True, "transactions": True}
     )
 
-    print(f"Store ID: {store_daily_input.store_id}")
-    print(f"Business Date: {store_daily_input.business_date}")
-    print(f"Net Sales: {store_daily_input.net_sales}")
-    print(f"Transactions: {store_daily_input.transactions}")
-    print(f"Footfall: {store_daily_input.footfall}")
-    print(f"Labour Cost: {store_daily_input.labour_cost}")
-    print(f"Shrink Value: {store_daily_input.shrink_value}")
-    print(f"Active SKUs: {store_daily_input.active_skus}")
-    print(f"In Stock SKUs: {store_daily_input.in_stock_skus}")
-    print(f"Completeness Flag: {store_daily_input.completeness_flag}")
-    store_daily_input.net_sales = 12000.0
-    print(f"Updated Net Sales: {store_daily_input.net_sales}")
+    print(f"Store ID: {store_daily_input.get_store_id()}")
+    print(f"Business Date: {store_daily_input.get_business_date()}")
+    print(f"Net Sales: {store_daily_input.get_net_sales()}")
+    print(f"Transactions: {store_daily_input.get_transactions()}")
+    print(f"Footfall: {store_daily_input.get_footfall()}")
+    print(f"Labour Cost: {store_daily_input.get_labour_cost()}")
+    print(f"Shrink Value: {store_daily_input.get_shrink_value()}")
+    print(f"Active SKUs: {store_daily_input.get_active_skus()}")
+    print(f"In Stock SKUs: {store_daily_input.get_in_stock_skus()}")
+    print(f"Completeness Flag: {store_daily_input.get_completeness_flag()}")
+    store_daily_input.set_net_sales(12000.0)
+    print(f"Updated Net Sales: {store_daily_input.get_net_sales()}")

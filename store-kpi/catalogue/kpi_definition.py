@@ -13,68 +13,52 @@ class KPIDefinition:
         self.__owner = owner
         self.__effective_from = effective_from
 
-    @property
-    def kpi_id(self) -> str:
+    def get_kpi_id(self) -> str:
         return self.__kpi_id
 
-    @property
-    def version(self) -> int:
+    def get_version(self) -> int:
         return self.__version
 
-    @property
-    def name(self) -> str:
+    def get_name(self) -> str:
         return self.__name
 
-    @property
-    def formula(self) -> str:
+    def get_formula(self) -> str:
         return self.__formula
 
-    @property
-    def unit(self) -> str:
+    def get_unit(self) -> str:
         return self.__unit
 
-    @property
-    def higher_is_better(self) -> bool:
+    def get_higher_is_better(self) -> bool:
         return self.__higher_is_better
 
-    @property
-    def owner(self) -> str:
+    def get_owner(self) -> str:
         return self.__owner
 
-    @property
-    def effective_from(self) -> date:
+    def get_effective_from(self) -> date:
         return self.__effective_from
 
-    @kpi_id.setter
-    def kpi_id(self, value: str):
+    def set_kpi_id(self, value: str):
         self.__kpi_id = value
 
-    @version.setter
-    def version(self, value: int):
+    def set_version(self, value: int):
         self.__version = value
 
-    @name.setter
-    def name(self, value: str):
+    def set_name(self, value: str):
         self.__name = value
 
-    @formula.setter
-    def formula(self, value: str):
+    def set_formula(self, value: str):
         self.__formula = value
 
-    @unit.setter
-    def unit(self, value: str):
+    def set_unit(self, value: str):
         self.__unit = value
 
-    @higher_is_better.setter
-    def higher_is_better(self, value: bool):
+    def set_higher_is_better(self, value: bool):
         self.__higher_is_better = value
 
-    @owner.setter
-    def owner(self, value: str):
+    def set_owner(self, value: str):
         self.__owner = value
 
-    @effective_from.setter
-    def effective_from(self, value: date):
+    def set_effective_from(self, value: date):
         self.__effective_from = value
 
 if __name__ == "__main__":
@@ -89,13 +73,13 @@ if __name__ == "__main__":
         effective_from=date(2023, 1, 1)
     )
 
-    print(f"KPI ID: {kpi.kpi_id}")
-    print(f"Version: {kpi.version}")
-    print(f"Name: {kpi.name}")
-    print(f"Formula: {kpi.formula}")
-    print(f"Unit: {kpi.unit}")
-    print(f"Higher is Better: {kpi.higher_is_better}")
-    print(f"Owner: {kpi.owner}")
-    print(f"Effective From: {kpi.effective_from}")
-    kpi.version = 2
-    print(f"Updated Version: {kpi.version}")
+    print(f"KPI ID: {kpi.get_kpi_id()}")
+    print(f"Version: {kpi.get_version()}")
+    print(f"Name: {kpi.get_name()}")
+    print(f"Formula: {kpi.get_formula()}")
+    print(f"Unit: {kpi.get_unit()}")
+    print(f"Higher is Better: {kpi.get_higher_is_better()}")
+    print(f"Owner: {kpi.get_owner()}")
+    print(f"Effective From: {kpi.get_effective_from()}")
+    kpi.set_version(2)
+    print(f"Updated Version: {kpi.get_version()}")
