@@ -148,7 +148,7 @@ def load_footfall_data(business_date: date) -> dict:
 
 @timed
 def load_labour_data(business_date: date) -> dict:
-    """Load labour hours and cost."""
+    """Load labour cost."""
 
     return filter_feed_data(LABOUR_DATA, business_date)
 
