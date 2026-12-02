@@ -102,7 +102,7 @@ def compute_kpi(
         return _missing_result(definition, daily_input, computed_at)
 
     value = numerator / denominator
-    if definition.unit == "percent":
+    if definition.unit in ("percent", "percentage", "%"):
         value *= 100
 
     # Validate the target, then apply R-02.
@@ -143,7 +143,7 @@ if __name__ == "__main__":
         store_id="S001",
         business_date=date(2026, 12, 1),
         net_sales=50000,
-        transactions=400,
+        transactions=375,
         footfall=1000,
         labour_cost=8000,
         shrink_value=500,
@@ -155,4 +155,10 @@ if __name__ == "__main__":
     target = Target("Supermarket", date(2026, 12, 1), "K001", 0.40)
 
     result = compute_kpi(definition, daily_input, store, target, datetime.now())
-    print(f"KPI ID: {result.kpi_id}, Version: {result.kpi_version}, Date: {result.business_date}, Value: {result.value}, Status: {result.status}, Computed At: {result.computed_at}", sep="\n")
+    print(f"Store ID: {result.store_id}")
+    print(f"KPI ID: {result.kpi_id}")
+    print(f"Version: {result.kpi_version}")
+    print(f"Date: {result.business_date}")
+    print(f"Value: {result.value}")
+    print(f"Status: {result.status}")
+    print(f"Computed At: {result.computed_at}")
