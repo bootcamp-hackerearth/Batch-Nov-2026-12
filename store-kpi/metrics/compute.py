@@ -1,5 +1,6 @@
-from datetime import datetime, timezone
-from typing import Dict, List, Optional, Sequence
+from datetime import date, datetime, timezone
+from typing import Dict, Iterable, List, Optional, Sequence
+
 from catalogue.catalogue import KPICatalogue
 from catalogue.models import KPIDefinition
 from pipeline.models import Store, StoreDailyInput
@@ -22,27 +23,44 @@ def _resolve_source_value(
     raise KeyError(f"Unknown metric source field: '{source_name}'.")
 
 
-def compute_single_kpi(
+def compute_kpi_for_store(
     definition: KPIDefinition,
-    daily_input: StoreDailyInput,
-    store: Optional[Store] = None,
+    store: Store,
+    business_date: date,
+    daily_input: Optional[StoreDailyInput],
     computed_at: Optional[datetime] = None,
     precision: int = 4,
 ) -> KPIValue:
-    if store is not None and store.store_id != daily_input.store_id:
+    if not definition.is_effective_on(business_date):
         raise ValueError(
-            f"Store mismatch: store.store_id='{store.store_id}' != "
-            f"daily_input.store_id='{daily_input.store_id}'."
+            f"KPI '{definition.kpi_id}' v{definition.version} is not in effect on {business_date}."
         )
 
     ts = computed_at or datetime.now(timezone.utc)
-    numerator = _resolve_source_value(definition.numerator_source, daily_input, store)
 
-    # Missing numerator feed -> flag incomplete, never coerce to 0
+    # No daily input row received for this store-date -> flag INCOMPLETE
+    if daily_input is None:
+        return KPIValue(
+            store_id=store.store_id,
+            business_date=business_date,
+            kpi_id=definition.kpi_id,
+            kpi_version=definition.version,
+            value=None,
+            status="INCOMPLETE",
+            computed_at=ts,
+        )
+
+    if daily_input.store_id != store.store_id or daily_input.business_date != business_date:
+        raise ValueError(
+            f"Input mismatch: expected ({store.store_id}, {business_date}), "
+            f"got ({daily_input.store_id}, {daily_input.business_date})."
+        )
+
+    numerator = _resolve_source_value(definition.numerator_source, daily_input, store)
     if numerator is None:
         return KPIValue(
-            store_id=daily_input.store_id,
-            business_date=daily_input.business_date,
+            store_id=store.store_id,
+            business_date=business_date,
             kpi_id=definition.kpi_id,
             kpi_version=definition.version,
             value=None,
@@ -52,8 +70,8 @@ def compute_single_kpi(
 
     if definition.denominator_source is None:
         return KPIValue(
-            store_id=daily_input.store_id,
-            business_date=daily_input.business_date,
+            store_id=store.store_id,
+            business_date=business_date,
             kpi_id=definition.kpi_id,
             kpi_version=definition.version,
             value=round(numerator, precision),
@@ -62,12 +80,10 @@ def compute_single_kpi(
         )
 
     denominator = _resolve_source_value(definition.denominator_source, daily_input, store)
-
-    # Missing denominator or zero denominator -> flag incomplete safely
     if denominator is None or denominator == 0.0:
         return KPIValue(
-            store_id=daily_input.store_id,
-            business_date=daily_input.business_date,
+            store_id=store.store_id,
+            business_date=business_date,
             kpi_id=definition.kpi_id,
             kpi_version=definition.version,
             value=None,
@@ -80,8 +96,8 @@ def compute_single_kpi(
         ratio *= 100.0
 
     return KPIValue(
-        store_id=daily_input.store_id,
-        business_date=daily_input.business_date,
+        store_id=store.store_id,
+        business_date=business_date,
         kpi_id=definition.kpi_id,
         kpi_version=definition.version,
         value=round(ratio, precision),
@@ -90,49 +106,39 @@ def compute_single_kpi(
     )
 
 
-def compute_store_day_kpis(
-    daily_input: StoreDailyInput,
+def compute_metrics_for_date(
+    business_date: date,
+    stores: Sequence[Store],
+    daily_inputs: Iterable[StoreDailyInput],
     catalogue: KPICatalogue,
-    store: Optional[Store] = None,
     computed_at: Optional[datetime] = None,
     precision: int = 4,
 ) -> List[KPIValue]:
     ts = computed_at or datetime.now(timezone.utc)
-    active_definitions: Sequence[KPIDefinition] = catalogue.get_active(
-        daily_input.business_date
-    )
-    return [
-        compute_single_kpi(
-            definition=defn,
-            daily_input=daily_input,
-            store=store,
-            computed_at=ts,
-            precision=precision,
-        )
-        for defn in active_definitions
-    ]
+    active_kpis = catalogue.get_active(business_date)
 
+    inputs_by_store: Dict[str, StoreDailyInput] = {
+        rec.store_id: rec
+        for rec in daily_inputs
+        if rec.business_date == business_date
+    }
 
-def compute_batch_kpis(
-    daily_inputs: Sequence[StoreDailyInput],
-    catalogue: KPICatalogue,
-    stores_by_id: Optional[Dict[str, Store]] = None,
-    computed_at: Optional[datetime] = None,
-    precision: int = 4,
-) -> List[KPIValue]:
-    ts = computed_at or datetime.now(timezone.utc)
-    store_lookup = stores_by_id or {}
     results: List[KPIValue] = []
+    for store in sorted(stores, key=lambda s: s.store_id):
+        if not store.is_open_on(business_date):
+            continue
 
-    for record in daily_inputs:
-        store = store_lookup.get(record.store_id)
-        results.extend(
-            compute_store_day_kpis(
-                daily_input=record,
-                catalogue=catalogue,
-                store=store,
-                computed_at=ts,
-                precision=precision,
+        store_input = inputs_by_store.get(store.store_id)
+        for definition in active_kpis:
+            results.append(
+                compute_kpi_for_store(
+                    definition=definition,
+                    store=store,
+                    business_date=business_date,
+                    daily_input=store_input,
+                    computed_at=ts,
+                    precision=precision,
+                )
             )
-        )
+
     return results
