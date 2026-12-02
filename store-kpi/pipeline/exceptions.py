@@ -3,11 +3,11 @@ class PipelineError(Exception):
     pass
 
 class FeedUnavailableError(PipelineError):
-    """Exception raised when a required feed is unavailable."""
+    """R-01:Exception raised when a required feed is unavailable."""
     pass
 
 class FutureDateError(PipelineError):
-    """Exception raised when the business date is in the future."""
+    """R-02: Exception raised when the business date is in the future."""
     pass
 
 class MissingDataError(PipelineError):

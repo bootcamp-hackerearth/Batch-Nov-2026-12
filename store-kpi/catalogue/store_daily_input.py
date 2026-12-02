@@ -1,10 +1,16 @@
 from datetime import date
+from typing import Optional
 
 class StoreDailyInput:
+    '''
+    Represents the daily input data for a store on a specific business date.
+    Data may be missing (None) if the feed did not arrive or was incomplete. 
 
-    def __init__(self, store_id: str, business_date: date, net_sales: float, transactions: int,
-                 footfall: int, labour_cost: float, shrink_value: float, active_skus: int,
-                 in_stock_skus: int, completeness_flags: dict):
+    '''
+
+    def __init__(self, store_id: str, business_date: date, net_sales: Optional[float], transactions: Optional[int],
+                 footfall: Optional[int], labour_cost: Optional[float], shrink_value: Optional[float], active_skus: Optional[int],
+                 in_stock_skus: Optional[int], completeness_flags: dict):
 
         self.store_id = store_id
         self.business_date = business_date
