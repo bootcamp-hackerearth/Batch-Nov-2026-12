@@ -1,5 +1,3 @@
-from datetime import date
-
 class KPIDefinition:
     def __init__(
         self,
@@ -7,6 +5,8 @@ class KPIDefinition:
         version,
         name,
         formula,
+        numerator_source,
+        denominator_source,
         unit,
         higher_is_better,
         owner,
@@ -16,6 +16,8 @@ class KPIDefinition:
         self.version = version
         self.name = name
         self.formula = formula
+        self.numerator_source = numerator_source
+        self.denominator_source = denominator_source
         self.unit = unit
         self.higher_is_better = higher_is_better
         self.owner = owner
