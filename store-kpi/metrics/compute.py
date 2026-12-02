@@ -7,6 +7,7 @@ from catalogue.store import Store
 from catalogue.store_daily_input import StoreDailyInput
 from catalogue.target import Target
 
+from config import ON_TRACK_PCT, WATCH_PCT
 
 # Maps each daily input field to the feed that supplies it (used for R-03).
 SOURCE_GROUPS = {
@@ -48,9 +49,9 @@ def _determine_status(value: float, target_value: float, higher_is_better: bool)
     else:
         achievement = inf if value == 0 else target_value / value * 100
 
-    if achievement >= 98:
+    if achievement >= ON_TRACK_PCT:
         return "on_track"
-    if achievement >= 90:
+    if achievement >= WATCH_PCT:
         return "watch"
     return "off_track"
 
@@ -88,7 +89,7 @@ def compute_kpi(
         raise ValueError("Store ID mismatch")
 
     # Fetch the two inputs.
-    flags = daily_input.completeness_flag or {}
+    flags = daily_input.completeness_flags or {}
     numerator = _get_source_value(definition.numerator_source, daily_input, store)
     denominator = _get_source_value(definition.denominator_source, daily_input, store)
 
@@ -149,7 +150,7 @@ if __name__ == "__main__":
         shrink_value=500,
         active_skus=1000,
         in_stock_skus=950,
-        completeness_flag={"pos": True, "footfall": True, "labour": True, "stock": True},
+        completeness_flags={"pos": True, "footfall": True, "labour": True, "stock": True},
     )
     store = Store("S001", "Supermarket", 5000, "South", date(2025, 1, 1))
     target = Target("Supermarket", date(2026, 12, 1), "K001", 0.40)

@@ -4,7 +4,7 @@ class StoreDailyInput:
 
     def __init__(self, store_id: str, business_date: date, net_sales: float, transactions: int,
                  footfall: int, labour_cost: float, shrink_value: float, active_skus: int,
-                 in_stock_skus: int, completeness_flag: dict):
+                 in_stock_skus: int, completeness_flags: dict):
 
         self.store_id = store_id
         self.business_date = business_date
@@ -15,7 +15,7 @@ class StoreDailyInput:
         self.shrink_value = shrink_value
         self.active_skus = active_skus
         self.in_stock_skus = in_stock_skus
-        self.completeness_flag = completeness_flag
+        self.completeness_flags = completeness_flags
 
 
 if __name__ == "__main__":
@@ -29,7 +29,7 @@ if __name__ == "__main__":
         shrink_value=500.0,
         active_skus=1200,
         in_stock_skus=1100,
-        completeness_flag={"net_sales": True, "transactions": True}
+        completeness_flags={"pos": True, "footfall": True, "labour": True, "stock": True}
     )
 
     print(f"Store ID: {store_daily_input.store_id}")
@@ -41,6 +41,6 @@ if __name__ == "__main__":
     print(f"Shrink Value: {store_daily_input.shrink_value}")
     print(f"Active SKUs: {store_daily_input.active_skus}")
     print(f"In Stock SKUs: {store_daily_input.in_stock_skus}")
-    print(f"Completeness Flag: {store_daily_input.completeness_flag}")
+    print(f"Completeness Flag: {store_daily_input.completeness_flags}")
     store_daily_input.net_sales = 12000.0
     print(f"Updated Net Sales: {store_daily_input.net_sales}")
