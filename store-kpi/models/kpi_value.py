@@ -10,6 +10,6 @@ class ComputedValues:
     business_date: date
     kpi_id: str
     kpi_version: int
-    value: Decimal
+    value: Decimal|None
     status: str
     computed_at: datetime
