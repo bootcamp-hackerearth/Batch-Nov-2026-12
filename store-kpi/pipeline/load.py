@@ -1,159 +1,118 @@
 import csv
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence
 from zoneinfo import ZoneInfo
 
 from config import settings
-from .completeness import check_batch_completeness, evaluate_record_completeness
+from .completeness import BatchAudit, audit_daily_batch, tag_completeness
 from .models import Store, StoreDailyInput
 
 
-@dataclass
-class PipelineRunReport:
+@dataclass(frozen=True)
+class IngestionOutcome:
     business_date: date
-    started_at: datetime
-    completed_at: datetime
+    executed_at: datetime
     records: List[StoreDailyInput]
-    completeness_summary: Dict[str, object] = field(default_factory=dict)
+    audit: BatchAudit
 
 
-def get_previous_business_date(reference_dt: Optional[datetime] = None) -> date:
-    tz = ZoneInfo(settings.TIMEZONE)
-    now_ist = reference_dt.astimezone(tz) if reference_dt else datetime.now(tz)
-    return (now_ist - timedelta(days=1)).date()
+def resolve_trading_date(clock: Optional[datetime] = None) -> date:
+    ist = ZoneInfo(settings.TIMEZONE)
+    current = clock.astimezone(ist) if clock else datetime.now(ist)
+    return (current - timedelta(days=1)).date()
 
 
-def _parse_int(raw: object) -> Optional[int]:
+def _to_number(raw: object, cast):
     if raw in (None, "", "NULL", "null", "NaN"):
         return None
-    return int(float(str(raw).strip()))
+    return cast(float(str(raw).strip()))
 
 
-def _parse_float(raw: object) -> Optional[float]:
-    if raw in (None, "", "NULL", "null", "NaN"):
-        return None
-    return float(str(raw).strip())
-
-
-def read_feed_rows(source: Path) -> List[Dict[str, object]]:
-    if not source.exists():
+def load_source_rows(filepath: Path) -> List[Dict[str, object]]:
+    if not filepath.exists():
         return []
-    if source.suffix.lower() == ".json":
-        with source.open("r", encoding="utf-8") as fh:
-            data = json.load(fh)
-            return list(data) if isinstance(data, list) else []
-    with source.open("r", encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh))
+    if filepath.suffix.lower() == ".json":
+        payload = json.loads(filepath.read_text(encoding="utf-8"))
+        return [dict(item) for item in payload] if isinstance(payload, list) else []
+    with filepath.open("r", encoding="utf-8", newline="") as handle:
+        return [
+            {str(k): v for k, v in row.items() if k is not None}
+            for row in csv.DictReader(handle)
+        ]
 
 
-def merge_daily_feeds(
+def assemble_store_inputs(
     business_date: date,
-    pos_rows: Iterable[Dict[str, object]],
-    footfall_rows: Iterable[Dict[str, object]],
-    labour_rows: Iterable[Dict[str, object]],
-    stock_rows: Iterable[Dict[str, object]],
+    pos_feed: Iterable[Dict[str, object]],
+    footfall_feed: Iterable[Dict[str, object]],
+    labour_feed: Iterable[Dict[str, object]],
+    stock_feed: Iterable[Dict[str, object]],
 ) -> List[StoreDailyInput]:
-    merged: Dict[str, StoreDailyInput] = {}
-    target_iso = business_date.isoformat()
+    date_tag = business_date.isoformat()
+    buckets: Dict[str, dict] = {}
 
-    def _get_or_create(store_id: str) -> StoreDailyInput:
-        if store_id not in merged:
-            merged[store_id] = StoreDailyInput(
-                store_id=store_id,
-                business_date=business_date,
-            )
-        return merged[store_id]
+    def bucket(sid: str) -> dict:
+        return buckets.setdefault(sid, {"store_id": sid, "business_date": business_date})
 
-    for row in pos_rows:
-        if str(row.get("business_date", "")) != target_iso:
-            continue
-        rec = _get_or_create(str(row["store_id"]))
-        rec.net_sales = _parse_float(row.get("net_sales"))
-        rec.transactions = _parse_int(row.get("transactions"))
+    for row in pos_feed:
+        if str(row.get("business_date")) == date_tag:
+            b = bucket(str(row["store_id"]))
+            b["net_sales"] = _to_number(row.get("net_sales"), float)
+            b["transactions"] = _to_number(row.get("transactions"), int)
 
-    for row in footfall_rows:
-        if str(row.get("business_date", "")) != target_iso:
-            continue
-        rec = _get_or_create(str(row["store_id"]))
-        rec.footfall = _parse_int(row.get("footfall"))
+    for row in footfall_feed:
+        if str(row.get("business_date")) == date_tag:
+            b = bucket(str(row["store_id"]))
+            b["footfall"] = _to_number(row.get("footfall"), int)
 
-    for row in labour_rows:
-        if str(row.get("business_date", "")) != target_iso:
-            continue
-        rec = _get_or_create(str(row["store_id"]))
-        # Accept labour_cost directly or compute from labour_hours * hourly_rate
-        cost = _parse_float(row.get("labour_cost"))
-        if cost is None:
-            hours = _parse_float(row.get("labour_hours"))
-            rate = _parse_float(row.get("hourly_rate"))
-            if hours is not None and rate is not None:
-                cost = round(hours * rate, 4)
-        rec.labour_cost = cost
+    for row in labour_feed:
+        if str(row.get("business_date")) == date_tag:
+            b = bucket(str(row["store_id"]))
+            cost = _to_number(row.get("labour_cost"), float)
+            if cost is None:
+                hrs = _to_number(row.get("labour_hours"), float)
+                rate = _to_number(row.get("hourly_rate"), float)
+                cost = round(hrs * rate, 4) if (hrs is not None and rate is not None) else None
+            b["labour_cost"] = cost
 
-    for row in stock_rows:
-        if str(row.get("business_date", "")) != target_iso:
-            continue
-        rec = _get_or_create(str(row["store_id"]))
-        rec.shrink_value = _parse_float(row.get("shrink_value"))
-        rec.active_skus = _parse_int(row.get("active_skus"))
-        rec.in_stock_skus = _parse_int(row.get("in_stock_skus"))
+    for row in stock_feed:
+        if str(row.get("business_date")) == date_tag:
+            b = bucket(str(row["store_id"]))
+            b["shrink_value"] = _to_number(row.get("shrink_value"), float)
+            b["active_skus"] = _to_number(row.get("active_skus"), int)
+            b["in_stock_skus"] = _to_number(row.get("in_stock_skus"), int)
 
-    for rec in merged.values():
-        evaluate_record_completeness(rec)
-
-    return sorted(merged.values(), key=lambda r: r.store_id)
+    assembled = [tag_completeness(StoreDailyInput(**fields)) for fields in buckets.values()]
+    return sorted(assembled, key=lambda rec: rec.store_id)
 
 
-def run_daily_pipeline(
+def execute_pipeline(
     stores: Sequence[Store],
-    pos_rows: Iterable[Dict[str, object]],
-    footfall_rows: Iterable[Dict[str, object]],
-    labour_rows: Iterable[Dict[str, object]],
-    stock_rows: Iterable[Dict[str, object]],
+    pos_feed: Iterable[Dict[str, object]],
+    footfall_feed: Iterable[Dict[str, object]],
+    labour_feed: Iterable[Dict[str, object]],
+    stock_feed: Iterable[Dict[str, object]],
     business_date: Optional[date] = None,
-) -> PipelineRunReport:
-    tz = ZoneInfo(settings.TIMEZONE)
-    started_at = datetime.now(tz)
-    target_date = business_date or get_previous_business_date(started_at)
+) -> IngestionOutcome:
+    ist = ZoneInfo(settings.TIMEZONE)
+    run_ts = datetime.now(ist)
+    target_day = business_date or resolve_trading_date(run_ts)
 
-    open_stores = [s for s in stores if s.is_open_on(target_date)]
-    records = merge_daily_feeds(
-        business_date=target_date,
-        pos_rows=pos_rows,
-        footfall_rows=footfall_rows,
-        labour_rows=labour_rows,
-        stock_rows=stock_rows,
+    eligible_stores = [s for s in stores if s.is_open_on(target_day)]
+    records = assemble_store_inputs(
+        business_date=target_day,
+        pos_feed=pos_feed,
+        footfall_feed=footfall_feed,
+        labour_feed=labour_feed,
+        stock_feed=stock_feed,
     )
-    summary = check_batch_completeness(open_stores, records)
-    completed_at = datetime.now(tz)
-
-    return PipelineRunReport(
-        business_date=target_date,
-        started_at=started_at,
-        completed_at=completed_at,
+    audit = audit_daily_batch(eligible_stores, records)
+    return IngestionOutcome(
+        business_date=target_day,
+        executed_at=run_ts,
         records=records,
-        completeness_summary=summary,
-    )
-
-
-def run_from_directory(
-    data_dir: Path,
-    stores: Sequence[Store],
-    business_date: Optional[date] = None,
-) -> PipelineRunReport:
-    pos_file = data_dir / "pos.csv" if (data_dir / "pos.csv").exists() else data_dir / "pos.json"
-    ff_file = data_dir / "footfall.csv" if (data_dir / "footfall.csv").exists() else data_dir / "footfall.json"
-    lab_file = data_dir / "labour.csv" if (data_dir / "labour.csv").exists() else data_dir / "labour.json"
-    stk_file = data_dir / "stock.csv" if (data_dir / "stock.csv").exists() else data_dir / "stock.json"
-
-    return run_daily_pipeline(
-        stores=stores,
-        pos_rows=read_feed_rows(pos_file),
-        footfall_rows=read_feed_rows(ff_file),
-        labour_rows=read_feed_rows(lab_file),
-        stock_rows=read_feed_rows(stk_file),
-        business_date=business_date,
+        audit=audit,
     )

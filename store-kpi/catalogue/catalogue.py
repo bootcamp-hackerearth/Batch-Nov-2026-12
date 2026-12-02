@@ -1,53 +1,55 @@
+from collections import defaultdict
 from datetime import date, timedelta
-from typing import Dict, Iterable, List, Optional, Tuple
-from .models import KPIDefinition
+from typing import Dict, Iterable, List, Optional
+from .models import CatalogueGovernanceError, KPIDefinition
 
 
 class KPICatalogue:
-    def __init__(self, definitions: Optional[Iterable[KPIDefinition]] = None) -> None:
-        self._definitions: Dict[Tuple[str, int], KPIDefinition] = {}
-        if definitions:
-            for defn in definitions:
-                self.register(defn)
+    def __init__(self, initial_entries: Optional[Iterable[KPIDefinition]] = None) -> None:
+        self._by_kpi: Dict[str, List[KPIDefinition]] = defaultdict(list)
+        if initial_entries:
+            for item in initial_entries:
+                self.add_definition(item)
 
-    def register(self, definition: KPIDefinition) -> None:
-        key = (definition.kpi_id, definition.version)
-        if key in self._definitions:
-            raise ValueError(
-                f"Duplicate KPI definition: {definition.kpi_id} v{definition.version} already exists."
-            )
-        for existing in self.get_versions(definition.kpi_id):
-            if self._dates_overlap(existing, definition):
-                raise ValueError(
-                    f"Effective date overlap for {definition.kpi_id} between "
-                    f"v{existing.version} and v{definition.version}."
+    def add_definition(self, item: KPIDefinition) -> None:
+        chain = self._by_kpi[item.kpi_id]
+        for existing in chain:
+            if existing.version == item.version:
+                raise CatalogueGovernanceError(
+                    f"{item.kpi_id} already contains version {item.version}."
                 )
-        self._definitions[key] = definition
+            if self._windows_collide(existing, item):
+                raise CatalogueGovernanceError(
+                    f"Version {item.version} collides with v{existing.version} for {item.kpi_id}."
+                )
+        chain.append(item)
+        chain.sort(key=lambda entry: entry.version)
 
     @staticmethod
-    def _dates_overlap(a: KPIDefinition, b: KPIDefinition) -> bool:
-        a_end = a.effective_to or date.max
-        b_end = b.effective_to or date.max
-        return a.effective_from <= b_end and b.effective_from <= a_end
+    def _windows_collide(first: KPIDefinition, second: KPIDefinition) -> bool:
+        first_end = first.effective_to or date.max
+        second_end = second.effective_to or date.max
+        return max(first.effective_from, second.effective_from) <= min(first_end, second_end)
 
-    def get_active(self, business_date: date) -> List[KPIDefinition]:
-        active = [
-            defn for defn in self._definitions.values()
-            if defn.is_effective_on(business_date)
-        ]
-        return sorted(active, key=lambda d: d.kpi_id)
-
-    def get_kpi(self, kpi_id: str, business_date: date) -> Optional[KPIDefinition]:
-        for defn in self._definitions.values():
-            if defn.kpi_id == kpi_id and defn.is_effective_on(business_date):
-                return defn
+    def resolve_for_date(self, kpi_id: str, business_date: date) -> Optional[KPIDefinition]:
+        for entry in self._by_kpi.get(kpi_id, ()):
+            if entry.covers_date(business_date):
+                return entry
         return None
 
-    def get_versions(self, kpi_id: str) -> List[KPIDefinition]:
-        versions = [d for d in self._definitions.values() if d.kpi_id == kpi_id]
-        return sorted(versions, key=lambda d: d.version)
+    def active_definitions(self, business_date: date) -> List[KPIDefinition]:
+        matched = [
+            entry
+            for chain in self._by_kpi.values()
+            for entry in chain
+            if entry.covers_date(business_date)
+        ]
+        return sorted(matched, key=lambda entry: entry.kpi_id)
 
-    def publish_new_version(
+    def history(self, kpi_id: str) -> List[KPIDefinition]:
+        return list(self._by_kpi.get(kpi_id, ()))
+
+    def supersede(
         self,
         kpi_id: str,
         formula: str,
@@ -55,138 +57,61 @@ class KPICatalogue:
         denominator_source: Optional[str],
         effective_from: date,
         owner: str,
-        name: Optional[str] = None,
         unit: Optional[str] = None,
         higher_is_better: Optional[bool] = None,
     ) -> KPIDefinition:
-        versions = self.get_versions(kpi_id)
-        if not versions:
-            raise KeyError(f"Cannot publish new version: '{kpi_id}' does not exist in catalogue.")
+        chain = self._by_kpi.get(kpi_id)
+        if not chain:
+            raise CatalogueGovernanceError(f"Unknown KPI '{kpi_id}'.")
 
-        latest = versions[-1]
-        if effective_from <= latest.effective_from:
-            raise ValueError(
-                f"New version effective_from ({effective_from}) must be after "
-                f"current version effective_from ({latest.effective_from})."
+        current = chain[-1]
+        if effective_from <= current.effective_from:
+            raise CatalogueGovernanceError(
+                f"Effective date {effective_from} must succeed {current.effective_from}."
             )
 
-        # Close prior version one day before the new version takes effect
-        closed_prior = KPIDefinition(
-            kpi_id=latest.kpi_id,
-            name=latest.name,
-            formula=latest.formula,
-            numerator_source=latest.numerator_source,
-            denominator_source=latest.denominator_source,
-            unit=latest.unit,
-            owner=latest.owner,
-            version=latest.version,
-            effective_from=latest.effective_from,
-            higher_is_better=latest.higher_is_better,
-            effective_to=effective_from - timedelta(days=1),
-        )
-        self._definitions[(latest.kpi_id, latest.version)] = closed_prior
-
-        new_defn = KPIDefinition(
-            kpi_id=latest.kpi_id,
-            name=name or latest.name,
+        chain[-1] = current.close_on(effective_from - timedelta(days=1))
+        successor = KPIDefinition(
+            kpi_id=current.kpi_id,
+            name=current.name,
             formula=formula,
             numerator_source=numerator_source,
             denominator_source=denominator_source,
-            unit=unit or latest.unit,
+            unit=unit or current.unit,
             owner=owner,
-            version=latest.version + 1,
+            version=current.version + 1,
             effective_from=effective_from,
-            higher_is_better=latest.higher_is_better if higher_is_better is None else higher_is_better,
+            higher_is_better=(
+                current.higher_is_better if higher_is_better is None else higher_is_better
+            ),
         )
-        self.register(new_defn)
-        return new_defn
+        self.add_definition(successor)
+        return successor
 
 
-def build_default_catalogue(effective_from: date = date(2025, 1, 1)) -> KPICatalogue:
-    kpis = [
-        KPIDefinition(
-            kpi_id="NET_SALES",
-            name="Net Sales",
-            formula="net_sales",
-            numerator_source="net_sales",
-            denominator_source=None,
-            unit="INR",
-            owner="Retail Finance",
-            version=1,
-            effective_from=effective_from,
-            higher_is_better=True,
-        ),
-        KPIDefinition(
-            kpi_id="ATV",
-            name="Average Transaction Value",
-            formula="net_sales / transactions",
-            numerator_source="net_sales",
-            denominator_source="transactions",
-            unit="INR",
-            owner="Store Operations",
-            version=1,
-            effective_from=effective_from,
-            higher_is_better=True,
-        ),
-        KPIDefinition(
-            kpi_id="CONVERSION_RATE",
-            name="Conversion Rate",
-            formula="(transactions / footfall) * 100",
-            numerator_source="transactions",
-            denominator_source="footfall",
-            unit="%",
-            owner="Store Operations",
-            version=1,
-            effective_from=effective_from,
-            higher_is_better=True,
-        ),
-        KPIDefinition(
-            kpi_id="LABOUR_COST_PCT",
-            name="Labour Cost %",
-            formula="(labour_cost / net_sales) * 100",
-            numerator_source="labour_cost",
-            denominator_source="net_sales",
-            unit="%",
-            owner="Workforce Management",
-            version=1,
-            effective_from=effective_from,
-            higher_is_better=False,
-        ),
-        KPIDefinition(
-            kpi_id="SHRINKAGE_PCT",
-            name="Shrinkage %",
-            formula="(shrink_value / net_sales) * 100",
-            numerator_source="shrink_value",
-            denominator_source="net_sales",
-            unit="%",
-            owner="Loss Prevention",
-            version=1,
-            effective_from=effective_from,
-            higher_is_better=False,
-        ),
-        KPIDefinition(
-            kpi_id="AVAILABILITY_PCT",
-            name="In-Stock Availability %",
-            formula="(in_stock_skus / active_skus) * 100",
-            numerator_source="in_stock_skus",
-            denominator_source="active_skus",
-            unit="%",
-            owner="Inventory Control",
-            version=1,
-            effective_from=effective_from,
-            higher_is_better=True,
-        ),
-        KPIDefinition(
-            kpi_id="SALES_PER_SQFT",
-            name="Sales per Square Foot",
-            formula="net_sales / selling_area_sqft",
-            numerator_source="net_sales",
-            denominator_source="selling_area_sqft",
-            unit="INR/sqft",
-            owner="Regional Operations",
-            version=1,
-            effective_from=effective_from,
-            higher_is_better=True,
-        ),
+def create_standard_catalogue(start_date: date = date(2025, 1, 1)) -> KPICatalogue:
+    specs = [
+        ("NET_SALES", "Net Sales", "net_sales", "net_sales", None, "INR", "Retail Finance", True),
+        ("ATV", "Average Transaction Value", "net_sales / transactions", "net_sales", "transactions", "INR", "Store Operations", True),
+        ("CONVERSION_RATE", "Conversion Rate", "(transactions / footfall) * 100", "transactions", "footfall", "%", "Store Operations", True),
+        ("LABOUR_COST_PCT", "Labour Cost %", "(labour_cost / net_sales) * 100", "labour_cost", "net_sales", "%", "Workforce Management", False),
+        ("SHRINKAGE_PCT", "Shrinkage %", "(shrink_value / net_sales) * 100", "shrink_value", "net_sales", "%", "Loss Prevention", False),
+        ("AVAILABILITY_PCT", "In-Stock Availability %", "(in_stock_skus / active_skus) * 100", "in_stock_skus", "active_skus", "%", "Inventory Control", True),
+        ("SALES_PER_SQFT", "Sales per Square Foot", "net_sales / selling_area_sqft", "net_sales", "selling_area_sqft", "INR/sqft", "Regional Operations", True),
     ]
-    return KPICatalogue(kpis)
+    entries = [
+        KPIDefinition(
+            kpi_id=kid,
+            name=title,
+            formula=expr,
+            numerator_source=num,
+            denominator_source=den,
+            unit=unit,
+            owner=owner,
+            version=1,
+            effective_from=start_date,
+            higher_is_better=hib,
+        )
+        for kid, title, expr, num, den, unit, owner, hib in specs
+    ]
+    return KPICatalogue(entries)

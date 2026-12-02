@@ -1,3 +1,3 @@
-from .fair import FairComparisonRow, compute_fair_comparison
+from .fair import IndexedStoreResult, build_format_index
 
-__all__ = ["FairComparisonRow", "compute_fair_comparison"]
+__all__ = ["IndexedStoreResult", "build_format_index"]
