@@ -1,5 +1,4 @@
 from datetime import date, datetime
-from math import inf
 
 from catalogue.kpi_definition import KPIDefinition
 from catalogue.kpi_value import KPIValue
@@ -8,13 +7,10 @@ from catalogue.store_daily_input import StoreDailyInput
 from catalogue.kpi_catalogue import KPI_CATALOGUE
 from catalogue.target_data import get_target
 
-from config import ON_TRACK_PCT, WATCH_PCT
-
 from datetime import date, datetime
 from pipeline.load import load_daily_inputs, load_stores
-from pipeline.exceptions import FutureDateError
 
-from metrics.exceptions import UnsupportedKPIScource, StoreMismatchError
+from metrics.exceptions import UnsupportedKPISource, StoreMismatchError
 
 from metrics.status import _determine_status
 
@@ -36,17 +32,20 @@ def _get_source_value(source: str, daily_input: StoreDailyInput, store: Store):
     if source == "selling_area_sqft":
         return store.selling_area_sqft
     if source not in SOURCE_GROUPS:
-        raise UnsupportedKPIScource(f"Unsupported KPI source: {source}")
+        raise UnsupportedKPISource(f"Unsupported KPI source: {source}")
     return getattr(daily_input, source)
 
 
 def _is_missing(source: str, value, completeness_flags: dict) -> bool:
-    """True if the value is absent or its feed is not flagged complete (R-03)."""
+    """
+    True if the value is absent or its feed is not flagged complete (R-03).
+    Eg. If net_sales value is missing, set completeness_flag of pos to False.
+    """
     if value is None:
         return True
     if source == "selling_area_sqft":   # store master, not a feed
         return False
-    return completeness_flags.get(SOURCE_GROUPS[source]) is not True
+    return completeness_flags.get(source) is not True
 
 def _missing_result(definition, daily_input, computed_at) -> KPIValue:
     return KPIValue(

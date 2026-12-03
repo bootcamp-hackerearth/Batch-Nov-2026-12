@@ -15,11 +15,11 @@ def get_previous_business_date() -> date:
 
 
 def validate_business_date(business_date: date) -> None:
-    """Prevent processing future business dates."""
+    """Prevent processing future business dates. (R-01)"""
 
     today = datetime.now(ZoneInfo(TIMEZONE)).date()
 
-    if business_date > today:
+    if business_date >= today:
         raise FutureDateError(f"Business date {business_date} is in the future.")
 
 

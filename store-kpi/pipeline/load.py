@@ -14,9 +14,9 @@ logger = logging.getLogger(__name__)
 # 1. MOCK STORE MASTER DATA
 
 STORES = [
-    Store("S001", "Supermarket", 5000, "North", date(2026, 12, 2)),
-    Store("S002", "Supermarket", 6000, "South", date(2026, 12, 2)),
-    Store("S003", "Express", 2000, "West", date(2026, 12, 2)),
+    Store("S001", "Supermarket", 5000, "North", date(2025, 12, 2)),
+    Store("S002", "Supermarket", 6000, "South", date(2025, 12, 2)),
+    Store("S003", "Express", 2000, "West", date(2025, 12, 2)),
 ]
 
 # 2. MOCK SOURCE DATA
@@ -181,24 +181,16 @@ def build_daily_input(
 ) -> StoreDailyInput:
     """Combine four feeds into one StoreDailyInput object."""
 
+    # If any value is missing, it would be flagged False
     completeness_flags = {
-        "pos": is_feed_complete(
-            pos, ["net_sales", "transactions"]
-        ),
-
-        "footfall": is_feed_complete(
-            footfall, ["footfall"]
-        ),
-
-        "labour": is_feed_complete(
-            labour, ["labour_cost"]
-        ),
-
-        "stock": is_feed_complete(
-            stock,
-            ["shrink_value", "active_skus", "in_stock_skus"]
-        ),
-    }
+    "net_sales": is_feed_complete(pos, ["net_sales"]),
+    "transactions": is_feed_complete(pos, ["transactions"]),
+    "footfall": is_feed_complete(footfall, ["footfall"]),
+    "labour_cost": is_feed_complete(labour, ["labour_cost"]),
+    "shrink_value": is_feed_complete(stock, ["shrink_value"]),
+    "active_skus": is_feed_complete(stock, ["active_skus"]),
+    "in_stock_skus": is_feed_complete(stock, ["in_stock_skus"])
+}
 
     return StoreDailyInput(
         store_id=store_id,
@@ -262,7 +254,7 @@ if __name__ == "__main__":
 
     logging.basicConfig(level=logging.INFO)
 
-    test_date = date(2026, 12, 1)
+    test_date = date(2026, 12, 2)
     results = load_daily_inputs(test_date)
 
     for item in results:

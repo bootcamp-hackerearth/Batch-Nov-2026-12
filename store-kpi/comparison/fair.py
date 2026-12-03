@@ -2,6 +2,9 @@
 from statistics import median
 from collections import defaultdict
 
+from comparison.exceptions import InsufficientStoresError
+from config import MIN_FORMAT_STORES
+
 
 def calculate_fair_comparison(stores, kpi_values, kpi_id, business_date):
     """
@@ -25,7 +28,7 @@ def calculate_fair_comparison(stores, kpi_values, kpi_id, business_date):
 
     for kpi in kpi_values:
 
-        if (kpi.kpi_id != kpi_id or kpi.business_date != business_date or kpi.value is None        ):
+        if (kpi.kpi_id != kpi_id or kpi.business_date != business_date or kpi.value is None):
             continue
 
         store = store_map.get(kpi.store_id)
@@ -42,8 +45,16 @@ def calculate_fair_comparison(stores, kpi_values, kpi_id, business_date):
     for store_format, values in format_values.items():
 
         # R-06: At least 3 stores are required
-        if len(values) < 3:
-            continue
+        format_store_count = sum(
+            1 for store in stores
+            if store.format == store_format
+        )
+
+        if format_store_count < MIN_FORMAT_STORES:
+            raise InsufficientStoresError(
+                f"Format '{store_format}' has only {format_store_count} stores. "
+                f"At least {MIN_FORMAT_STORES} are required."
+            )
 
         format_median = median(values)
 

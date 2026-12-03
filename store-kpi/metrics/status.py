@@ -1,6 +1,7 @@
 from config import ON_TRACK_PCT, WATCH_PCT
 from math import inf
 
+# Enforce business requirement R-02
 def _determine_status(value: float, target_value: float, higher_is_better: bool) -> str:
     """R-02: on_track >= 98%, watch 90 to 97.99%, off_track below 90%."""
     if target_value <= 0:
