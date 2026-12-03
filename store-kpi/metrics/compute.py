@@ -12,6 +12,7 @@ from config import ON_TRACK_PCT, WATCH_PCT
 
 from datetime import date, datetime
 from pipeline.load import load_daily_inputs, load_stores
+from pipeline.exceptions import FutureDateError
 
 from metrics.exceptions import UnsupportedKPIScource, StoreMismatchError
 
@@ -31,6 +32,7 @@ SOURCE_GROUPS = {
 
 def _get_source_value(source: str, daily_input: StoreDailyInput, store: Store):
     """Fetch a source value from the store master or the daily input."""
+    # selling_area_sqft is not a daily input and is retrived from store definition
     if source == "selling_area_sqft":
         return store.selling_area_sqft
     if source not in SOURCE_GROUPS:
@@ -166,9 +168,6 @@ def compute_store_kpis(
 
     Returns:
         list[KPIValue]: Computed KPI results for the store.
-
-    Raises:
-        ValueError: If no effective definition or target is found.
     """
 
     results = []

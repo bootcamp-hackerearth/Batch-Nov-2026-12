@@ -14,10 +14,7 @@ def run_daily_pipeline():
 
     business_date = get_previous_business_date()
 
-    logger.info(
-        "Starting daily pipeline for %s",
-        business_date
-    )
+    logger.info("Starting daily pipeline for %s", business_date)
 
     daily_inputs = load_daily_inputs(business_date)
 

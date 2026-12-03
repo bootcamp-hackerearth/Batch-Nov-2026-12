@@ -254,10 +254,7 @@ def load_daily_inputs(business_date: date) -> list[StoreDailyInput]:
         daily_inputs.append(daily_input)
 
     logger.info(
-        "Loaded %d daily input records for %s",
-        len(daily_inputs),
-        business_date
-    )
+        "Loaded %d daily input records for %s", len(daily_inputs), business_date)
 
     return daily_inputs
 
