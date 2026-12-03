@@ -16,3 +16,29 @@ def _determine_status(value: float, target_value: float, higher_is_better: bool)
     if achievement >= WATCH_PCT:
         return "watch"
     return "off_track"
+
+if __name__ == "__main__":
+
+    # Higher-is-better KPI
+    print(_determine_status(100, 100, True))  
+    print(_determine_status(95, 100, True))   
+    print(_determine_status(85, 100, True))   #
+
+    # Lower-is-better KPI
+    print(_determine_status(8, 8, False))     
+    print(_determine_status(8.5, 8, False))   
+    print(_determine_status(10, 8, False))    
+
+    # Zero value for lower-is-better KPI
+    print(_determine_status(0, 8, False))     
+
+    # Invalid values
+    try:
+        _determine_status(100, 0, True)
+    except ValueError as e:
+        print("Caught error:", e)
+
+    try:
+        _determine_status(-5, 100, True)
+    except ValueError as e:
+        print("Caught error:", e)
