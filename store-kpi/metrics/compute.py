@@ -13,6 +13,8 @@ from config import ON_TRACK_PCT, WATCH_PCT
 from datetime import date, datetime
 from pipeline.load import load_daily_inputs, load_stores
 
+from metrics.exceptions import UnsupportedKPIScource, StoreMismatchError
+
 # Maps each daily input field to the feed that supplies it (used for R-03).
 SOURCE_GROUPS = {
     "net_sales": "pos",
@@ -30,7 +32,7 @@ def _get_source_value(source: str, daily_input: StoreDailyInput, store: Store):
     if source == "selling_area_sqft":
         return store.selling_area_sqft
     if source not in SOURCE_GROUPS:
-        raise ValueError(f"Unsupported KPI source: {source}")
+        raise UnsupportedKPIScource(f"Unsupported KPI source: {source}")
     return getattr(daily_input, source)
 
 
@@ -90,7 +92,7 @@ def compute_kpi(
     if definition.effective_from > business_date:
         raise ValueError("KPI definition is not effective for this business date")
     if daily_input.store_id != store.store_id:
-        raise ValueError("Store ID mismatch")
+        raise StoreMismatchError("Store ID mismatch")
 
     # Fetch the two inputs.
     flags = daily_input.completeness_flags or {}
@@ -259,7 +261,7 @@ if __name__ == "__main__":
     business_date = date(2026, 12, 1)
 
     # Load daily inputs and stores
-    daily_inputs = load_daily_inputs(business_date)
+    daily_inputs = load_daily_inputs(business_date)   # From load.py
     stores = load_stores()
 
     # Store lookup
@@ -300,6 +302,7 @@ if __name__ == "__main__":
     for daily_input in daily_inputs:
 
         store = stores_by_id[daily_input.store_id]
+        # store = stores_by_id["S002"]  # Forcing a mismatch to test error handling
 
         # Select targets matching this store's format
         store_targets = {
