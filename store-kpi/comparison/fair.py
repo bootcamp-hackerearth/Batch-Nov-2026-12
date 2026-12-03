@@ -1,0 +1,110 @@
+
+from statistics import median
+from collections import defaultdict
+
+
+def calculate_fair_comparison(stores, kpi_values, kpi_id, business_date):
+    """
+    Calculate fair comparison indices for a per-square-foot KPI.
+
+    Stores are compared only against other stores of the same format.
+    A minimum of 3 stores is required for each format.
+    """
+
+    # Map store IDs to Store objects
+    store_map = {
+        store.store_id: store
+        for store in stores
+    }
+
+    # Group KPI values by store format
+    format_values = defaultdict(list)
+
+    # Keep track of each store's KPI value
+    store_values = {}
+
+    for kpi in kpi_values:
+
+        if (kpi.kpi_id != kpi_id or kpi.business_date != business_date or kpi.value is None        ):
+            continue
+
+        store = store_map.get(kpi.store_id)
+
+        if store is None:
+            continue
+
+        format_values[store.format].append(kpi.value)
+        store_values[kpi.store_id] = kpi.value
+
+    results = {}
+
+    # Calculate comparison separately for each format
+    for store_format, values in format_values.items():
+
+        # R-06: At least 3 stores are required
+        if len(values) < 3:
+            continue
+
+        format_median = median(values)
+
+        # Avoid division by zero
+        if format_median == 0:
+            continue
+
+        for store_id, store in store_map.items():
+
+            if store.format != store_format:
+                continue
+
+            actual_value = store_values.get(store_id)
+
+            if actual_value is None:
+                continue
+
+            comparison_index = (
+                actual_value / format_median
+            ) * 100
+
+            results[store_id] = {
+                "store_format": store_format,
+                "kpi_value": actual_value,
+                "format_median": format_median,
+                "comparison_index": round(comparison_index, 2)
+            }
+
+    return results
+
+if __name__ == "__main__":
+
+    from datetime import date
+    from catalogue.store import Store
+    from catalogue.kpi_value import KPIValue
+
+    # Sample stores
+    stores = [
+        Store("S001", "Supermarket", 1500, "North", date(2020, 1, 1)),
+        Store("S002", "Supermarket", 2000, "North", date(2020, 1, 1)),
+        Store("S003", "Supermarket", 1800, "South", date(2020, 1, 1)),
+    ]
+
+    # Sample KPI values
+    kpi_values = [
+        KPIValue("S001", date(2026, 12, 2), "KPI006", 1, 100, "ON_TRACK", None),
+        KPIValue("S002", date(2026, 12, 2), "KPI006", 1, 120, "ON_TRACK", None),
+        KPIValue("S003", date(2026, 12, 2), "KPI006", 1, 140, "ON_TRACK", None),
+    ]
+
+    results = calculate_fair_comparison(
+        stores,
+        kpi_values,
+        "KPI006",
+        date(2026, 12, 2)
+    )
+
+    # Display results
+    for store_id, result in results.items():
+        print(f"\nStore: {store_id}")
+        print(f"Format: {result['store_format']}")
+        print(f"KPI Value: {result['kpi_value']}")
+        print(f"Format Median: {result['format_median']}")
+        print(f"Comparison Index: {result['comparison_index']}")
