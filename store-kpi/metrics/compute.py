@@ -1,32 +1,21 @@
 
-from dataclasses import dataclass
 from datetime import datetime,date
-from decimal import Decimal
 
 from catalogue.catalogue import KPI_CATALOGUE
 from catalogue.definition import KPIDefinition
+from metrics.status import calculate_kpi_status
 from models.kpi_value import ComputedValues
 from models.store_input import StoreDailyInput
 from models.store import StoreMaster
-from models.target import TargetPerDateFormat
-
-
-@dataclass
-class KPIResult:
-    store_id: str
-    business_date: object
-    kpi_id: str
-    kpi_version: int
-    value: Decimal | None
-    status: str
+from models.target import TargetPerDateFormat,get_target,TARGETS
 
 
 def compute_kpi(
     raw_input: StoreDailyInput,
     store: StoreMaster,
     kpi: KPIDefinition,
-    target_value: Decimal | None
-) -> KPIResult:
+    targets: list[TargetPerDateFormat]
+) -> ComputedValues:
 
     # Step 1: Identify the available inputs from both objects
     sources = {
@@ -42,35 +31,31 @@ def compute_kpi(
 
     required_inputs = [kpi.numerator_source, kpi.denominator_source]
 
-    # Step 2: Check for missing inputs
+    # Step 2: Check completeness of required inputs
     for source in required_inputs:
 
-        value = sources.get(source)
+        # Check whether the required input is marked as complete
+        if source != "selling_area_sqft":
+            is_complete = raw_input.completeness_flag.get(source, False)
+        else:
+            is_complete = store.selling_area_sqft is not None
 
-        if value is None:
-            return KPIResult(
+        if not is_complete:
+            return ComputedValues(
                 store_id=raw_input.store_id,
                 business_date=raw_input.business_date,
                 kpi_id=kpi.kpi_id,
                 kpi_version=kpi.version,
                 value=None,
-                status="missing"
+                status="missing",
+                computed_at=datetime.now()
             )
 
-        # Check completeness flag if provided
-        if raw_input.completeness_flag.get(source) is False:
-            return KPIResult(
-                store_id=raw_input.store_id,
-                business_date=raw_input.business_date,
-                kpi_id=kpi.kpi_id,
-                kpi_version=kpi.version,
-                value=None,
-                status="missing"
-            )
+        
 
     # Step 3: Calculate KPI using its formula
-    numerator = Decimal(str(sources[kpi.numerator_source]))
-    denominator = Decimal(str(sources[kpi.denominator_source]))
+    numerator = float(sources[kpi.numerator_source])
+    denominator = float(sources[kpi.denominator_source])
 
     if denominator == 0:
         raise ValueError("KPI denominator cannot be zero")
@@ -79,47 +64,48 @@ def compute_kpi(
 
     # Percentage-based KPIs
     if kpi.unit == "percentage":
-        value = value * Decimal("100")
+        value = value * 100.0
 
-    # Step 4: Check target availability
+    # Step 4: Find and check the matching target
+    target_value = get_target(
+        targets=targets,
+        store_format=store.format,
+        business_date=raw_input.business_date,
+        kpi_id=kpi.kpi_id,
+    )
+
     if target_value is None:
-        return KPIResult(
+        return ComputedValues(
             store_id=raw_input.store_id,
             business_date=raw_input.business_date,
             kpi_id=kpi.kpi_id,
             kpi_version=kpi.version,
             value=value,
-            status="missing"
+            status="missing",
+            computed_at=datetime.now()
         )
 
     # Step 5: Calculate attainment
     if target_value <= 0 or value < 0:
         raise ValueError("Invalid KPI value or target")
-
-    if kpi.higher_is_better:
-        attainment = value / target_value
-    else:
-        if value == 0:
-            attainment = Decimal("Infinity")
-        else:
-            attainment = target_value / value
+    
 
     # Step 6: Determine KPI status (R-02)
-    if attainment >= Decimal("0.98"):
-        status = "on_track"
-    elif attainment >= Decimal("0.90"):
-        status = "watch"
-    else:
-        status = "off_track"
+    status = calculate_kpi_status(
+        value=value,
+        target_value=target_value,
+        higher_is_better=kpi.higher_is_better,
+    )
 
     # Step 7: Return result
-    return KPIResult(
+    return ComputedValues(
         store_id=raw_input.store_id,
         business_date=raw_input.business_date,
         kpi_id=kpi.kpi_id,
         kpi_version=kpi.version,
         value=value,
-        status=status
+        status=status,
+        computed_at=datetime.now()
     )
 
 if __name__ == "__main__":
@@ -128,22 +114,14 @@ if __name__ == "__main__":
     raw_input = StoreDailyInput(
         store_id="S001",
         business_date=date(2026, 12, 2),
-        net_sales=Decimal("50000"),
+        net_sales=50000.0,
         transactions=200,
-        footfall=500,
-        labour_cost=Decimal("6250"),
-        shrink_value=Decimal("500"),
+        footfall=None,
+        labour_cost=6250.0,
+        shrink_value=500.0,
         active_skus=1000,
         in_stock_skus=950,
-        completeness_flag={
-            "net_sales": True,
-            "transactions": True,
-            "footfall": True,
-            "labour_cost": True,
-            "shrink_value": True,
-            "active_skus": True,
-            "in_stock_skus": True
-        }
+        
     )
 
     # 2. Create StoreMaster object
@@ -157,36 +135,27 @@ if __name__ == "__main__":
 
     # 3. Get KPI definition from the catalogue
     kpi = next(
-        kpi for kpi in KPI_CATALOGUE
-        if kpi.kpi_id == "conversion_rate"
-    )
+    definition for definition in KPI_CATALOGUE
+    if definition.kpi_id == "conversion_rate"
+     )
 
-    # 4. Create a target object
-    target = TargetPerDateFormat(
-        format=store.format,
-        month=date(raw_input.business_date.year, raw_input.business_date.month, 1),
-        kpi_id=kpi.kpi_id,
-        target_value=Decimal("40")
-    )
-
+    
     # 5. Call compute_kpi()
     result = compute_kpi(
         raw_input=raw_input,
         store=store,
         kpi=kpi,
-        target_value=target.target_value
+        targets=TARGETS
     )
 
-    # 6. Create and print a ComputedValues object from the result
-    computed_value = ComputedValues(
-        store_id=result.store_id,
-        business_date=result.business_date,
-        kpi_id=result.kpi_id,
-        kpi_version=result.kpi_version,
-        value=result.value,
-        status=result.status,
-        computed_at=datetime.now()
-    )
+    # 6. Print the ComputedValues object returned by compute_kpi()
+   # computed_value = result
 
-    print("ComputedValues object:")
-    print(computed_value)
+    print(result)
+    print(f"Store ID: {result.store_id}")
+    print(f"KPI ID: {result.kpi_id}")
+    print(f"Version: {result.kpi_version}")
+    print(f"Date: {result.business_date}")
+    print(f"Value: {result.value}")
+    print(f"Status: {result.status}")
+    print(f"Computed At: {result.computed_at}")
