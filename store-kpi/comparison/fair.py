@@ -10,6 +10,11 @@ def calculate_fair_comparison(stores, kpi_values, kpi_id, business_date):
     """
     Calculate fair comparison indices for a per-square-foot KPI.
 
+    stores: a list of store objects.
+    kpi_values: computed kpi values.
+    kpi_id: the kpi on which comparison is to be performed.
+    business_date: date for which calculation is to be done.
+    
     Stores are compared only against other stores of the same format.
     A minimum of 3 stores is required for each format.
     """
