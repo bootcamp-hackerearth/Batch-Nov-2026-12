@@ -233,7 +233,7 @@ if __name__ == "__main__":
     # )
     # daily_input = StoreDailyInput(
     #     store_id="S001",
-    #     business_date=date(2026, 12, 1),
+    #     business_date=date(2026, 12, 2),
     #     net_sales=50000,
     #     transactions=375,
     #     footfall=1000,
@@ -244,7 +244,7 @@ if __name__ == "__main__":
     #     completeness_flags={"pos": True, "footfall": True, "labour": True, "stock": True},
     # )
     # store = Store("S001", "Supermarket", 5000, "South", date(2025, 1, 1))
-    # target = Target("Supermarket", date(2026, 12, 1), "K001", 0.40)
+    # target = Target("Supermarket", date(2026, 12, 2), "K001", 0.40)
 
     # result = compute_kpi(definition, daily_input, store, target, datetime.now())
     # print(f"Store ID: {result.store_id}")
@@ -258,7 +258,7 @@ if __name__ == "__main__":
 
     # Running f-03 for all KPIs and stores with sample data.
     # Business date
-    business_date = date(2026, 12, 1)
+    business_date = date(2026, 12, 2)
 
     # Load daily inputs and stores
     daily_inputs = load_daily_inputs(business_date)   # From load.py
@@ -275,23 +275,23 @@ if __name__ == "__main__":
 
     # Create sample targets for all six KPIs
     targets_by_kpi = {
-    ("conversion_rate", "Supermarket"): Target("Supermarket", date(2026, 12, 1), "conversion_rate", 0.20),
-    ("conversion_rate", "Express"): Target("Express", date(2026, 12, 1), "conversion_rate", 0.18),
+    ("KPI001", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI001", 0.20),
+    ("KPI001", "Express"): Target("Express", date(2026, 12, 2), "KPI001", 0.18),
 
-    ("avg_transaction_value", "Supermarket"): Target("Supermarket", date(2026, 12, 1), "avg_transaction_value", 125.0),
-    ("avg_transaction_value", "Express"): Target("Express", date(2026, 12, 1), "avg_transaction_value", 100.0),
+    ("KPI002", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI002", 125.0),
+    ("KPI002", "Express"): Target("Express", date(2026, 12, 2), "KPI002", 100.0),
 
-    ("labour_pct", "Supermarket"): Target("Supermarket", date(2026, 12, 1), "labour_pct", 15.0),
-    ("labour_pct", "Express"): Target("Express", date(2026, 12, 1), "labour_pct", 18.0),
+    ("KPI003", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI003", 15.0),
+    ("KPI003", "Express"): Target("Express", date(2026, 12, 2), "KPI003", 18.0),
 
-    ("shrink_pct", "Supermarket"): Target("Supermarket", date(2026, 12, 1), "shrink_pct", 2.0),
-    ("shrink_pct", "Express"): Target("Express", date(2026, 12, 1), "shrink_pct", 2.5),
+    ("KPI004", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI004", 2.0),
+    ("KPI004", "Express"): Target("Express", date(2026, 12, 2), "KPI004", 2.5),
 
-    ("in_stock_rate", "Supermarket"): Target("Supermarket", date(2026, 12, 1), "in_stock_rate", 0.95),
-    ("in_stock_rate", "Express"): Target("Express", date(2026, 12, 1), "in_stock_rate", 0.92),
+    ("KPI005", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI005", 0.95),
+    ("KPI005", "Express"): Target("Express", date(2026, 12, 2), "KPI005", 0.92),
 
-    ("sales_per_sqft", "Supermarket"): Target("Supermarket", date(2026, 12, 1), "sales_per_sqft", 10.0),
-    ("sales_per_sqft", "Express"): Target("Express", date(2026, 12, 1), "sales_per_sqft", 12.0)
+    ("KPI006", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI006", 10.0),
+    ("KPI006", "Express"): Target("Express", date(2026, 12, 2), "KPI006", 12.0)
 }
 
     computed_at = datetime.now()

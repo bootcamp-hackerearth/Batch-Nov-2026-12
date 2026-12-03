@@ -14,14 +14,14 @@ logger = logging.getLogger(__name__)
 # 1. MOCK STORE MASTER DATA
 
 STORES = [
-    Store("S001", "Supermarket", 5000, "North", date(2020, 1, 1)),
-    Store("S002", "Supermarket", 6000, "South", date(2020, 1, 1)),
-    Store("S003", "Express", 2000, "West", date(2021, 6, 15)),
+    Store("S001", "Supermarket", 5000, "North", date(2026, 12, 2)),
+    Store("S002", "Supermarket", 6000, "South", date(2026, 12, 2)),
+    Store("S003", "Express", 2000, "West", date(2026, 12, 2)),
 ]
 
 # 2. MOCK SOURCE DATA
 
-MOCK_DATE = date(2026, 12, 1)
+MOCK_DATE = date(2026, 12, 2)
 
 
 POS_DATA = [
@@ -260,3 +260,16 @@ def load_daily_inputs(business_date: date) -> list[StoreDailyInput]:
     )
 
     return daily_inputs
+
+if __name__ == "__main__":
+
+    logging.basicConfig(level=logging.INFO)
+
+    test_date = date(2026, 12, 1)
+    results = load_daily_inputs(test_date)
+
+    for item in results:
+        print("\nStore:", item.store_id)
+        print("Business Date:", item.business_date)
+        print("Net Sales:", item.net_sales)
+        print("Completeness:", item.completeness_flags)
