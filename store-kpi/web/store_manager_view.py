@@ -8,7 +8,13 @@ from metrics.status import TargetBook, attainment_ratio
 from pipeline.models import Store
 
 
-SEVERITY_ORDER = {"OFF_TRACK": 0, "WATCH": 1, "ON_TRACK": 2, "NO_TARGET": 3, "INCOMPLETE": 4}
+SEVERITY_ORDER = {
+    "OFF_TRACK": 0,
+    "WATCH": 1,
+    "ON_TRACK": 2,
+    "NO_TARGET": 3,
+    "INCOMPLETE": 4,
+}
 
 
 @dataclass(frozen=True)
@@ -21,6 +27,17 @@ class DailyMetricSummary:
     attainment_pct: Optional[float]
     status: str
 
+    def serialize(self) -> dict:
+        return {
+            "kpi_id": self.kpi_id,
+            "name": self.name,
+            "unit": self.unit,
+            "value": self.value,
+            "target_value": self.target_value,
+            "attainment_pct": self.attainment_pct,
+            "status": self.status,
+        }
+
 
 @dataclass(frozen=True)
 class StoreDashboardPayload:
@@ -32,6 +49,18 @@ class StoreDashboardPayload:
     seven_day_trend: Dict[str, List[Dict[str, object]]]
     bottom_three_kpis: List[DailyMetricSummary]
     incomplete_alert: bool
+
+    def serialize(self) -> dict:
+        return {
+            "store_id": self.store_id,
+            "region": self.region,
+            "format": self.format,
+            "business_date": self.business_date.isoformat(),
+            "daily_kpis": [item.serialize() for item in self.daily_kpis],
+            "seven_day_trend": self.seven_day_trend,
+            "bottom_three_kpis": [item.serialize() for item in self.bottom_three_kpis],
+            "incomplete_alert": self.incomplete_alert,
+        }
 
 
 def render_store_manager_payload(
@@ -59,13 +88,18 @@ def render_store_manager_payload(
         val = latest.value if latest else None
         status = latest.status if latest else "INCOMPLETE"
 
-        target_obj = target_book.lookup(store.format, business_date, defn.kpi_id) if target_book else None
-        t_val = target_obj.target_value if target_obj else None
-        att = (
-            round(raw, decimals)
-            if (val is not None and t_val is not None and (raw := attainment_ratio(val, t_val, defn.higher_is_better)) is not None)
+        target_obj = (
+            target_book.lookup(store.format, business_date, defn.kpi_id)
+            if target_book
             else None
         )
+        t_val = target_obj.target_value if target_obj else None
+
+        att: Optional[float] = None
+        if val is not None and t_val is not None:
+            raw_att = attainment_ratio(val, t_val, defn.higher_is_better)
+            if raw_att is not None:
+                att = round(raw_att, decimals)
 
         cards.append(
             DailyMetricSummary(
@@ -88,9 +122,14 @@ def render_store_manager_payload(
             for day in date_axis
         ]
 
+    # Rank worst 3 evaluated KPIs by severity (OFF_TRACK -> WATCH -> ON_TRACK) and lowest attainment
     ranked_worst = sorted(
         (c for c in cards if c.value is not None and c.status in {"OFF_TRACK", "WATCH", "ON_TRACK"}),
-        key=lambda c: (SEVERITY_ORDER[c.status], c.attainment_pct if c.attainment_pct is not None else float("inf"), c.kpi_id),
+        key=lambda c: (
+            SEVERITY_ORDER[c.status],
+            c.attainment_pct if c.attainment_pct is not None else float("inf"),
+            c.kpi_id,
+        ),
     )[:3]
 
     return StoreDashboardPayload(

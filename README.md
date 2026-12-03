@@ -33,3 +33,6 @@ store-kpi/
 ├── web/          # Dashboards (F-06)
 ├── tests/        # Test suite T-01 to T-08
 └── scripts/      # make_synthetic.py (30 stores, 400 days, seed 42)
+
+#To run the file 
+#python -m pytest -v

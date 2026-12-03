@@ -24,6 +24,22 @@ class IndexedStoreResult:
     status: str
     rationale: str
 
+    def serialize(self) -> dict:
+        return {
+            "store_id": self.store_id,
+            "region": self.region,
+            "format": self.format,
+            "selling_area_sqft": self.selling_area_sqft,
+            "business_date": self.business_date.isoformat(),
+            "kpi_id": self.kpi_id,
+            "raw_value": self.raw_value,
+            "format_median": self.format_median,
+            "peer_count": self.peer_count,
+            "fair_index": self.fair_index,
+            "status": self.status,
+            "rationale": self.rationale,
+        }
+
 
 def build_format_index(
     kpi_values: Sequence[KPIValue],
@@ -33,12 +49,16 @@ def build_format_index(
     min_peers: Optional[int] = None,
     decimals: int = 2,
 ) -> List[IndexedStoreResult]:
-    peer_floor = settings.MIN_FORMAT_STORES if min_peers is None else min_peers
-    store_map = {s.store_id: s for s in stores}
+    peer_floor = int(getattr(settings, "MIN_FORMAT_STORES", 3)) if min_peers is None else min_peers
+    if peer_floor < 3:
+        raise ValueError("R-06 violation: min_peers cannot be less than 3 stores per format.")
 
+    store_map = {s.store_id: s for s in stores}
     relevant = [
         kv for kv in kpi_values
-        if kv.kpi_id == kpi_id and (target_date is None or kv.business_date == target_date)
+        if kv.kpi_id == kpi_id
+        and kv.store_id in store_map
+        and (target_date is None or kv.business_date == target_date)
     ]
 
     cohorts: Dict[Tuple[date, str], List[float]] = defaultdict(list)
@@ -59,7 +79,11 @@ def build_format_index(
         if kv.value is None:
             idx, status, note = None, "INCOMPLETE", "Missing store metric; excluded from peer median."
         elif fmt_median is None:
-            idx, status, note = None, "INSUFFICIENT_PEERS", f"Peer count {count} below minimum {peer_floor}."
+            idx, status, note = (
+                None,
+                "INSUFFICIENT_PEERS",
+                f"R-06: Only {count} valid stores in '{store.format}' (minimum {peer_floor} required).",
+            )
         elif fmt_median == 0.0:
             idx, status, note = None, "ZERO_BENCHMARK", "Format median is zero."
         else:
@@ -88,3 +112,39 @@ def build_format_index(
         output,
         key=lambda row: (row.business_date, row.fair_index is None, -(row.fair_index or 0.0), row.store_id),
     )
+
+
+def build_fair_comparison_response(
+    kpi_values: Sequence[KPIValue],
+    stores: Sequence[Store],
+    store_format: str,
+    target_date: date,
+    kpi_id: str = "SALES_PER_SQFT",
+) -> dict:
+    format_stores = [s for s in stores if s.format == store_format and s.is_open_on(target_date)]
+    if len(format_stores) < 3:
+        return {
+            "eligible": False,
+            "format": store_format,
+            "business_date": target_date.isoformat(),
+            "kpi_id": kpi_id,
+            "reason": f"R-06: Format '{store_format}' has {len(format_stores)} stores; at least 3 are required.",
+            "results": [],
+        }
+
+    results = build_format_index(
+        kpi_values=kpi_values,
+        stores=format_stores,
+        kpi_id=kpi_id,
+        target_date=target_date,
+        min_peers=3,
+    )
+    valid_count = sum(1 for r in results if r.status == "COMPARED")
+    return {
+        "eligible": valid_count >= 3,
+        "format": store_format,
+        "business_date": target_date.isoformat(),
+        "kpi_id": kpi_id,
+        "reason": None if valid_count >= 3 else f"R-06: Only {valid_count} stores reported complete data.",
+        "results": [r.serialize() for r in results],
+    }

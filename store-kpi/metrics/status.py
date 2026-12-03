@@ -45,8 +45,8 @@ def score_status(
     if pct is None:
         return "NO_TARGET"
 
-    green_cutoff = settings.ON_TRACK_PCT if on_track_pct is None else on_track_pct
-    amber_cutoff = settings.WATCH_PCT if watch_pct is None else watch_pct
+    green_cutoff = float(getattr(settings, "ON_TRACK_PCT", 98.0)) if on_track_pct is None else on_track_pct
+    amber_cutoff = float(getattr(settings, "WATCH_PCT", 90.0)) if watch_pct is None else watch_pct
 
     if pct >= green_cutoff:
         return "ON_TRACK"

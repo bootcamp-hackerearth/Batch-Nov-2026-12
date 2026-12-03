@@ -1,5 +1,5 @@
 from dataclasses import dataclass, replace
-from typing import Dict, List, Sequence
+from typing import Dict, FrozenSet, List, Sequence
 from .models import Store, StoreDailyInput
 
 
@@ -8,6 +8,13 @@ FEED_REQUIREMENTS: Dict[str, tuple] = {
     "footfall": ("footfall",),
     "labour": ("labour_cost",),
     "stock": ("shrink_value", "active_skus", "in_stock_skus"),
+}
+
+FEED_DEPENDENT_KPIS: Dict[str, FrozenSet[str]] = {
+    "pos": frozenset({"NET_SALES", "ATV", "CONVERSION_RATE", "LABOUR_COST_PCT", "SHRINKAGE_PCT", "SALES_PER_SQFT"}),
+    "footfall": frozenset({"CONVERSION_RATE"}),
+    "labour": frozenset({"LABOUR_COST_PCT"}),
+    "stock": frozenset({"SHRINKAGE_PCT", "AVAILABILITY_PCT"}),
 }
 
 
@@ -34,6 +41,15 @@ def tag_completeness(record: StoreDailyInput) -> StoreDailyInput:
         for feed, cols in FEED_REQUIREMENTS.items()
     }
     return replace(record, completeness_flags=flags)
+
+
+def blocked_kpis_for_record(record: StoreDailyInput) -> FrozenSet[str]:
+    tagged = record if record.completeness_flags else tag_completeness(record)
+    blocked: set = set()
+    for feed, status in tagged.completeness_flags.items():
+        if status != "OK":
+            blocked.update(FEED_DEPENDENT_KPIS.get(feed, ()))
+    return frozenset(blocked)
 
 
 def audit_daily_batch(
