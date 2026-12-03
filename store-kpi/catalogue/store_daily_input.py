@@ -23,6 +23,16 @@ class StoreDailyInput:
         self.in_stock_skus = in_stock_skus
         self.completeness_flags = completeness_flags
 
+    def __repr__(self):
+        return (
+            f"StoreDailyInput(store_id={self.store_id!r}, business_date={self.business_date!r}, "
+            f"net_sales={self.net_sales!r}, transactions={self.transactions!r}, "
+            f"footfall={self.footfall!r}, labour_cost={self.labour_cost!r}, "
+            f"shrink_value={self.shrink_value!r}, active_skus={self.active_skus!r}, "
+            f"in_stock_skus={self.in_stock_skus!r}, "
+            f"completeness_flags={self.completeness_flags!r})"
+        )
+
 
 if __name__ == "__main__":
     store_daily_input = StoreDailyInput(
@@ -38,15 +48,4 @@ if __name__ == "__main__":
         completeness_flags={"pos": True, "footfall": True, "labour": True, "stock": True}
     )
 
-    print(f"Store ID: {store_daily_input.store_id}")
-    print(f"Business Date: {store_daily_input.business_date}")
-    print(f"Net Sales: {store_daily_input.net_sales}")
-    print(f"Transactions: {store_daily_input.transactions}")
-    print(f"Footfall: {store_daily_input.footfall}")
-    print(f"Labour Cost: {store_daily_input.labour_cost}")
-    print(f"Shrink Value: {store_daily_input.shrink_value}")
-    print(f"Active SKUs: {store_daily_input.active_skus}")
-    print(f"In Stock SKUs: {store_daily_input.in_stock_skus}")
-    print(f"Completeness Flag: {store_daily_input.completeness_flags}")
-    store_daily_input.net_sales = 12000.0
-    print(f"Updated Net Sales: {store_daily_input.net_sales}")
+    print(store_daily_input)

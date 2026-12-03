@@ -1,7 +1,9 @@
-class UnsupportedKPIScource(Exception):
-    """Raised when a KPI source is not supported."""
+class KPIError(Exception):
+    """Base exception for KPI-related errors."""
     pass
 
-class StoreMismatchError(Exception):
-    """Raised when the store in the daily input does not match the expected store."""
+class UnsupportedKPISource(KPIError):
+    pass
+
+class StoreMismatchError(KPIError):
     pass

@@ -16,6 +16,20 @@ class KPIDefinition:
         self.owner = owner
         self.effective_from = effective_from
 
+    def __repr__(self):
+        return (
+            f"KPIDefinition(kpi_id = {self.kpi_id}, "
+            f"version = {self.version}, "
+            f"name = {self.name}, "
+            f"numerator_source = {self.numerator_source}, "
+            f"denominator_source = {self.denominator_source}, "
+            f"unit = {self.unit}, "
+            f"higher_is_better = {self.higher_is_better}, "
+            f"owner = {self.owner}, "    
+            f"effective_from = {self.effective_from})"         
+
+        )
+
 
 if __name__ == "__main__":
     kpi = KPIDefinition(
@@ -31,15 +45,4 @@ if __name__ == "__main__":
         effective_from=date(2023, 1, 1)
     )
 
-    print(f"KPI ID: {kpi.kpi_id}")
-    print(f"Version: {kpi.version}")
-    print(f"Name: {kpi.name}")
-    print(f"Formula: {kpi.formula}")
-    print(f"Numerator Source: {kpi.numerator_source}")
-    print(f"Denominator Source: {kpi.denominator_source}")
-    print(f"Unit: {kpi.unit}")
-    print(f"Higher is Better: {kpi.higher_is_better}")
-    print(f"Owner: {kpi.owner}")
-    print(f"Effective From: {kpi.effective_from}")
-    kpi.version = 2
-    print(f"Updated Version: {kpi.version}")
+    print(kpi)
