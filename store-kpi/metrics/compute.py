@@ -5,8 +5,8 @@ from catalogue.kpi_definition import KPIDefinition
 from catalogue.kpi_value import KPIValue
 from catalogue.store import Store
 from catalogue.store_daily_input import StoreDailyInput
-from catalogue.target import Target
 from catalogue.kpi_catalogue import KPI_CATALOGUE
+from catalogue.target_data import get_target
 
 from config import ON_TRACK_PCT, WATCH_PCT
 
@@ -14,6 +14,8 @@ from datetime import date, datetime
 from pipeline.load import load_daily_inputs, load_stores
 
 from metrics.exceptions import UnsupportedKPIScource, StoreMismatchError
+
+from metrics.status import _determine_status
 
 # Maps each daily input field to the feed that supplies it (used for R-03).
 SOURCE_GROUPS = {
@@ -44,24 +46,6 @@ def _is_missing(source: str, value, completeness_flags: dict) -> bool:
         return False
     return completeness_flags.get(SOURCE_GROUPS[source]) is not True
 
-
-def _determine_status(value: float, target_value: float, higher_is_better: bool) -> str:
-    """R-02: on_track >= 98%, watch 90 to 97.99%, off_track below 90%."""
-    if target_value <= 0:
-        raise ValueError("Target value must be greater than zero")
-
-    if higher_is_better:
-        achievement = value / target_value * 100
-    else:
-        achievement = inf if value == 0 else target_value / value * 100
-
-    if achievement >= ON_TRACK_PCT:
-        return "on_track"
-    if achievement >= WATCH_PCT:
-        return "watch"
-    return "off_track"
-
-
 def _missing_result(definition, daily_input, computed_at) -> KPIValue:
     return KPIValue(
         store_id=daily_input.store_id,
@@ -78,7 +62,6 @@ def compute_kpi(
     definition: KPIDefinition,
     daily_input: StoreDailyInput,
     store: Store,
-    target: Target,
     computed_at: datetime,
 ) -> KPIValue:
     """
@@ -113,14 +96,18 @@ def compute_kpi(
         value *= 100
 
     # Validate the target, then apply R-02.
-    if target.kpi_id != definition.kpi_id:
-        raise ValueError("Target KPI ID does not match definition")
-    if target.format != store.format:
-        raise ValueError("Target format does not match store format")
-    if (target.month.year, target.month.month) != (business_date.year, business_date.month):
-        raise ValueError("Target does not match business date month")
+    target_value = get_target(store.format, daily_input.business_date, definition.kpi_id)
+    if target_value is None:
+        raise ValueError("Target value not found")
 
-    status = _determine_status(value, target.target_value, definition.higher_is_better)
+    # if target_value != target.target_value:
+    #     raise ValueError("Target value does not match definition")
+    # if target.format != store.format:
+    #     raise ValueError("Target format does not match store format")
+    # if (target.month.year, target.month.month) != (business_date.year, business_date.month):
+    #     raise ValueError("Target does not match business date month")
+
+    status = _determine_status(value, target_value, definition.higher_is_better)
 
     return KPIValue(
         store_id=daily_input.store_id,
@@ -163,7 +150,6 @@ def compute_store_kpis(
     daily_input,
     store,
     definitions,
-    targets_by_kpi,
     computed_at
 ):
     """
@@ -176,7 +162,6 @@ def compute_store_kpis(
         daily_input: Daily input data for the store.
         store: Store master object.
         definitions: List of available KPI definitions.
-        targets_by_kpi: Dictionary mapping KPI IDs to Target objects.
         computed_at: Timestamp when the computation is performed.
 
     Returns:
@@ -201,16 +186,10 @@ def compute_store_kpis(
             daily_input.business_date
         )
 
-        target = targets_by_kpi.get((kpi_id, store.format))
-
-        if target is None:
-            raise ValueError(f"No target found for {kpi_id}")
-
         result = compute_kpi(
             definition,
             daily_input,
             store,
-            target,
             computed_at
         )
 
@@ -272,27 +251,10 @@ if __name__ == "__main__":
 
     # Use existing KPI catalogue
     all_definitions = KPI_CATALOGUE
-
-    # Create sample targets for all six KPIs
-    targets_by_kpi = {
-    ("KPI001", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI001", 0.20),
-    ("KPI001", "Express"): Target("Express", date(2026, 12, 2), "KPI001", 0.18),
-
-    ("KPI002", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI002", 125.0),
-    ("KPI002", "Express"): Target("Express", date(2026, 12, 2), "KPI002", 100.0),
-
-    ("KPI003", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI003", 15.0),
-    ("KPI003", "Express"): Target("Express", date(2026, 12, 2), "KPI003", 18.0),
-
-    ("KPI004", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI004", 2.0),
-    ("KPI004", "Express"): Target("Express", date(2026, 12, 2), "KPI004", 2.5),
-
-    ("KPI005", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI005", 0.95),
-    ("KPI005", "Express"): Target("Express", date(2026, 12, 2), "KPI005", 0.92),
-
-    ("KPI006", "Supermarket"): Target("Supermarket", date(2026, 12, 2), "KPI006", 10.0),
-    ("KPI006", "Express"): Target("Express", date(2026, 12, 2), "KPI006", 12.0)
-}
+    definitions_by_key = {
+        (definition.kpi_id, definition.version): definition
+        for definition in all_definitions
+    }
 
     computed_at = datetime.now()
 
@@ -304,18 +266,10 @@ if __name__ == "__main__":
         store = stores_by_id[daily_input.store_id]
         # store = stores_by_id["S002"]  # Forcing a mismatch to test error handling
 
-        # Select targets matching this store's format
-        store_targets = {
-            kpi_id: target
-            for kpi_id, target in targets_by_kpi.items()
-            if target.format == store.format
-        }
-
         results = compute_store_kpis(
             daily_input,
             store,
             all_definitions,
-            store_targets,
             computed_at
         )
 
@@ -325,9 +279,11 @@ if __name__ == "__main__":
     print("\n========== KPI COMPUTATION RESULTS ==========\n")
 
     for result in all_results:
+        definition = definitions_by_key[(result.kpi_id, result.kpi_version)]
         print(
             f"Store: {result.store_id} | "
             f"KPI: {result.kpi_id} | "
+            f"Name: {definition.name} | "
             f"Version: {result.kpi_version} | "
             f"Value: {result.value} | "
             f"Status: {result.status}"
