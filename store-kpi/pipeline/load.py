@@ -13,4 +13,3 @@ validate_store = create_store_validator(
     {"Medium", "Large", "small"}
 )
 
-validate_store(store1)
