@@ -1,5 +1,5 @@
 import unittest
-from datetime import date
+from datetime import date, timedelta
 
 from metrics.kpi_compute import compute_kpi_value, compute_store_kpis
 from pipeline.store_daily_input import StoreDailyInput
@@ -21,7 +21,7 @@ class TestKPICompute(unittest.TestCase):
             500,
             1000,
             950,
-            {}
+            {"pos": True, "footfall": True, "labour": True, "stock": True}
         )
 
         self.store = Store(
@@ -90,9 +90,8 @@ class TestKPICompute(unittest.TestCase):
         self.assertEqual(march_conv.kpi_version, 1)
 
         april_input = StoreDailyInput(
-            "S001", date(2026, 4, 1),
-            50000, 2000, 4000, 12000, 500,
-            1000, 950, {}
+            "S001", date(2026, 4, 1), 50000, 2000, 4000, 12000, 500, 1000, 950,
+            {"pos": True, "footfall": True, "labour": True, "stock": True}
         )
 
         april_results = compute_store_kpis(april_input, self.store)
@@ -102,6 +101,43 @@ class TestKPICompute(unittest.TestCase):
 
         self.assertEqual(april_conv.kpi_version, 2)  
 
+    def test_missing_source_flags(self):
+        self.daily_input.completeness_flags = {
+            "pos": True,
+            "footfall": False,
+            "labour": True,
+            "stock": True
+        }
+
+        results = compute_store_kpis(self.daily_input, self.store)
+        values = {item.kpi_id: item for item in results}
+
+        self.assertIsNone(values["CONV"].value)
+        self.assertEqual(values["CONV"].status, "missing")
+
+        self.assertEqual(values["ATV"].value, 25.0)
+        self.assertEqual(values["LABOUR"].value, 24.0)
+        self.assertEqual(values["STOCK"].value, 0.95)
+
+    def test_rejects_uncompleted_business_date(self):
+        self.daily_input.business_date = date.today()
+
+        with self.assertRaises(ValueError):
+            compute_store_kpis(self.daily_input, self.store)
+
+    def test_sales_per_sqft_uses_effective_area(self):
+        self.store.selling_area_history = [
+            (date(2025, 1, 1), 2500),
+            (date(2026, 11, 30), 2000)
+        ]
+
+        results = compute_store_kpis(self.daily_input, self.store)
+        sales_sqft = next(
+            item for item in results
+            if item.kpi_id == "SALES_SQFT"
+        )
+
+        self.assertEqual(sales_sqft.value, 25.0)
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,6 +19,15 @@ class TestTargetStatus(unittest.TestCase):
     def test_watch(self):
         self.assertEqual(get_target_status(95), "watch")
 
+    def test_watch_at_lower_boundary(self):
+        self.assertEqual(get_target_status(90), "watch")
+
+    def test_watch_at_upper_boundary(self):
+        self.assertEqual(get_target_status(97.99), "watch")
+
+    def test_below_target_just_under_90(self):
+        self.assertEqual(get_target_status(89.99), "below_target")
+
     def test_below_target(self):
         self.assertEqual(get_target_status(85), "below_target")
 

@@ -24,6 +24,14 @@ class TestFairComparison(unittest.TestCase):
         result = calculate_format_index(None, [300, 400, 500])
         self.assertIsNone(result)
 
+    def test_three_stores_with_one_missing_kpi_value(self):
+        result = calculate_format_index(500, [300, None, 500], format_store_count=3)
+        self.assertEqual(result, 125.0)
+
+    def test_insufficient_actual_store_count(self):
+        with self.assertRaises(ValueError):
+            calculate_format_index(500, [300, 400, 500], format_store_count=2)
+
 
 if __name__ == "__main__":
     unittest.main()
