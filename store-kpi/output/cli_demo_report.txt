@@ -1,0 +1,57 @@
+
+========================================================================
+ F-01: GOVERNED KPI CATALOGUE (ACTIVE DEFINITIONS)
+========================================================================
+  ATV                | v1 | Average Transaction Value  | Formula: net_sales / transactions
+  AVAILABILITY_PCT   | v1 | In-Stock Availability %    | Formula: (in_stock_skus / active_skus) * 100
+  CONVERSION_RATE    | v1 | Conversion Rate            | Formula: (transactions / footfall) * 100
+  LABOUR_COST_PCT    | v1 | Labour Cost %              | Formula: (labour_cost / net_sales) * 100
+  NET_SALES          | v1 | Net Sales                  | Formula: net_sales
+  SALES_PER_SQFT     | v1 | Sales per Square Foot      | Formula: net_sales / selling_area_sqft
+  SHRINKAGE_PCT      | v1 | Shrinkage %                | Formula: (shrink_value / net_sales) * 100
+
+========================================================================
+ F-02 & R-03: DAILY PIPELINE & COMPLETENESS AUDIT (2026-12-01)
+========================================================================
+  Expected Stores : 5
+  Complete Stores : ['S01', 'S03', 'S04', 'S05']
+  Incomplete (R-03): ['S02'] (S02 missing footfall -> CONVERSION_RATE marked INCOMPLETE)
+
+========================================================================
+ F-06: STORE MANAGER VIEW (STORE S01 - EXPRESS)
+========================================================================
+  Store: S01 (Express, South) | Date: 2026-12-01
+
+  Yesterday's KPIs vs Target (R-02 Statuses):
+    ATV                | Actual: 500.00     | Target: 500.00     | Att: 100.0%  | Status: ON_TRACK
+    AVAILABILITY_PCT   | Actual: 97.60      | Target: 96.00      | Att: 101.7%  | Status: ON_TRACK
+    CONVERSION_RATE    | Actual: 24.00      | Target: 30.00      | Att: 80.0%   | Status: OFF_TRACK
+    LABOUR_COST_PCT    | Actual: 16.00      | Target: 15.00      | Att: 93.8%   | Status: WATCH
+    NET_SALES          | Actual: 72000.00   | Target: 100000.00  | Att: 72.0%   | Status: OFF_TRACK
+    SALES_PER_SQFT     | Actual: 40.00      | Target: 50.00      | Att: 80.0%   | Status: OFF_TRACK
+    SHRINKAGE_PCT      | Actual: 1.11       | Target: 1.50       | Att: 135.0%  | Status: ON_TRACK
+
+  Top 3 Worst KPIs Requiring Action Before Opening:
+    #1 Net Sales (NET_SALES) -> OFF_TRACK (72.0% attainment)
+    #2 Conversion Rate (CONVERSION_RATE) -> OFF_TRACK (80.0% attainment)
+    #3 Sales per Square Foot (SALES_PER_SQFT) -> OFF_TRACK (80.0% attainment)
+
+========================================================================
+ F-05 & R-06: FAIR COMPARISON (SALES PER SQFT FORMAT INDEX)
+========================================================================
+  Express Format (3 stores -> Eligible: True):
+    S03 (2200 sqft) | Sales/SqFt: 65.00 | Median: 50.00 | Fair Index: 130.0
+    S02 (2000 sqft) | Sales/SqFt: 50.00 | Median: 50.00 | Fair Index: 100.0
+    S01 (1800 sqft) | Sales/SqFt: 40.00 | Median: 50.00 | Fair Index: 80.0
+
+  Flagship Format (2 stores -> Eligible: False):
+    Blocked by Rule -> R-06: Format 'Flagship' has 2 stores; at least 3 are required.
+
+========================================================================
+ F-07 & R-05: KPI FORMULA RESTATEMENT & APPEND-ONLY AUDIT
+========================================================================
+  ATV v1 closed on: 2026-11-30
+  ATV v2 active from: 2026-12-01
+  Audit Log -> Store S01 on 2026-12-01: v1 (500.0) -> v2 (120.0) | Total preserved rows (R-05): 8
+========================================================================
+

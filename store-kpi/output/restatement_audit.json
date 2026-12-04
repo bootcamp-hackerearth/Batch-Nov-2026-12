@@ -1,0 +1,11 @@
+[
+  {
+    "store_id": "S01",
+    "business_date": "2026-12-01",
+    "kpi_id": "ATV",
+    "previous_version": 1,
+    "previous_value": 500.0,
+    "restated_version": 2,
+    "restated_value": 120.0
+  }
+]

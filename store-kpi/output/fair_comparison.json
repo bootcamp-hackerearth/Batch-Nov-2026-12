@@ -1,0 +1,51 @@
+{
+  "eligible": true,
+  "format": "Express",
+  "business_date": "2026-12-01",
+  "kpi_id": "SALES_PER_SQFT",
+  "reason": null,
+  "results": [
+    {
+      "store_id": "S03",
+      "region": "North",
+      "format": "Express",
+      "selling_area_sqft": 2200.0,
+      "business_date": "2026-12-01",
+      "kpi_id": "SALES_PER_SQFT",
+      "raw_value": 65.0,
+      "format_median": 50.0,
+      "peer_count": 3,
+      "fair_index": 130.0,
+      "status": "COMPARED",
+      "rationale": "Indexed vs Express median (n=3, 100 = format median)."
+    },
+    {
+      "store_id": "S02",
+      "region": "South",
+      "format": "Express",
+      "selling_area_sqft": 2000.0,
+      "business_date": "2026-12-01",
+      "kpi_id": "SALES_PER_SQFT",
+      "raw_value": 50.0,
+      "format_median": 50.0,
+      "peer_count": 3,
+      "fair_index": 100.0,
+      "status": "COMPARED",
+      "rationale": "Indexed vs Express median (n=3, 100 = format median)."
+    },
+    {
+      "store_id": "S01",
+      "region": "South",
+      "format": "Express",
+      "selling_area_sqft": 1800.0,
+      "business_date": "2026-12-01",
+      "kpi_id": "SALES_PER_SQFT",
+      "raw_value": 40.0,
+      "format_median": 50.0,
+      "peer_count": 3,
+      "fair_index": 80.0,
+      "status": "COMPARED",
+      "rationale": "Indexed vs Express median (n=3, 100 = format median)."
+    }
+  ]
+}
