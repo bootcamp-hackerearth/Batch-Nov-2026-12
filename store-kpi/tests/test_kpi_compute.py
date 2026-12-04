@@ -4,6 +4,8 @@ from datetime import date
 from metrics.kpi_compute import compute_kpi_value, compute_store_kpis
 from pipeline.store_daily_input import StoreDailyInput
 from pipeline.store import Store
+from catalogue.kpi_catalogue import KPI_CATALOGUE, add_kpi_version
+from catalogue.kpi_definition import KPIDefinition
 
 
 class TestKPICompute(unittest.TestCase):
@@ -62,6 +64,43 @@ class TestKPICompute(unittest.TestCase):
 
         # Other KPIs should still be computed.
         self.assertEqual(values["ATV"].value, 25.0)
+
+    def test_kpi_version_used_for_business_date(self):
+        original_catalogue = KPI_CATALOGUE.copy()
+        self.addCleanup(
+            lambda: KPI_CATALOGUE.__setitem__(slice(None), original_catalogue)
+        )
+        add_kpi_version(
+            KPIDefinition(
+                "CONV", 2, "Conversion Rate",
+                "transactions / (footfall - staff_visits)",
+                "transactions", "footfall",
+                "ratio", True, "Operations", date(2026, 4, 1)
+            )
+        )
+
+        march_input = self.daily_input
+        march_input.business_date = date(2026, 3, 31)
+
+        march_results = compute_store_kpis(march_input, self.store)
+        march_conv = next(
+        item for item in march_results if item.kpi_id == "CONV"
+        )
+
+        self.assertEqual(march_conv.kpi_version, 1)
+
+        april_input = StoreDailyInput(
+            "S001", date(2026, 4, 1),
+            50000, 2000, 4000, 12000, 500,
+            1000, 950, {}
+        )
+
+        april_results = compute_store_kpis(april_input, self.store)
+        april_conv = next(
+            item for item in april_results if item.kpi_id == "CONV"
+        )
+
+        self.assertEqual(april_conv.kpi_version, 2)  
 
 
 if __name__ == "__main__":

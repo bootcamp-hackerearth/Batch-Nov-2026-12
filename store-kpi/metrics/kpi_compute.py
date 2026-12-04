@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from catalogue.kpi_catalogue import KPI_CATALOGUE
+from catalogue.kpi_catalogue import KPI_CATALOGUE, get_kpi_definition
 from pipeline.kpi_value import KPIValue
 
 
@@ -14,9 +14,13 @@ def compute_kpi_value(numerator, denominator, multiplier=1):
 def compute_store_kpis(daily_input, store):
     results = []
 
-    for definition in KPI_CATALOGUE:
+    for kpi_id in ["CONV", "ATV", "LABOUR", "SHRINK", "STOCK", "SALES_SQFT"]:
+        definition = get_kpi_definition(
+            kpi_id,
+            daily_input.business_date
+        )
 
-        if definition.effective_from > daily_input.business_date:
+        if definition is None:
             continue
 
         numerator = getattr(daily_input, definition.numerator_source, None)

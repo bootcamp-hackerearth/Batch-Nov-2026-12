@@ -46,3 +46,31 @@ KPI_CATALOGUE = [
         "currency_per_sqft", True, "Finance", date(2026, 1, 1)
     )
 ]
+
+
+def add_kpi_version(new_definition):
+    for definition in KPI_CATALOGUE:
+        if (
+            definition.kpi_id == new_definition.kpi_id
+            and definition.version == new_definition.version
+        ):
+            raise ValueError("This KPI version already exists")
+
+    KPI_CATALOGUE.append(new_definition)
+
+
+def get_kpi_definition(kpi_id, business_date):
+    applicable_versions = [
+        definition
+        for definition in KPI_CATALOGUE
+        if definition.kpi_id == kpi_id
+        and definition.effective_from <= business_date
+    ]
+
+    if not applicable_versions:
+        return None
+
+    return max(
+        applicable_versions,
+        key=lambda definition: definition.effective_from
+    )
