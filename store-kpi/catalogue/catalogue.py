@@ -82,15 +82,13 @@ KPI_CATALOGUE = [
 
 ]
 if __name__ == "__main__":
-    kpi = KPI_CATALOGUE[0]
 
-    print("KPI ID:", kpi.kpi_id)
-    print("Name:", kpi.name)
-    print("Formula:", kpi.formula)
-    print("Numerator:", kpi.numerator_source)
-    print("Denominator:", kpi.denominator_source)
-    print("Unit:", kpi.unit)
-    print("Higher is better:", kpi.higher_is_better)
-    print("Owner:", kpi.owner)
-    print("Version:", kpi.version)
-    print("Effective from:", kpi.effective_from)
+   def load_kpi():
+    for kpi_definition in KPI_CATALOGUE:
+       yield kpi_definition
+
+   k1=load_kpi()
+
+   
+   print(next(k1))
+   print(next(k1))
