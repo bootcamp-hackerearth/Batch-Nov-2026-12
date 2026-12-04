@@ -5,6 +5,8 @@ from collections import defaultdict
 from comparison.exceptions import InsufficientStoresError
 from config import MIN_FORMAT_STORES
 
+from datetime import datetime
+
 
 def calculate_fair_comparison(stores, kpi_values, kpi_id, business_date):
     """
@@ -104,10 +106,11 @@ if __name__ == "__main__":
     ]
 
     # Sample KPI values
+    computed_at = datetime.now()
     kpi_values = [
-        KPIValue("S001", date(2026, 12, 2), "KPI006", 1, 100, "ON_TRACK", None),
-        KPIValue("S002", date(2026, 12, 2), "KPI006", 1, 120, "ON_TRACK", None),
-        KPIValue("S003", date(2026, 12, 2), "KPI006", 1, 140, "ON_TRACK", None),
+        KPIValue("S001", date(2026, 12, 2), "KPI006", 1, 100, "on_track", computed_at),
+        KPIValue("S002", date(2026, 12, 2), "KPI006", 1, 120, "on_track", computed_at),
+        KPIValue("S003", date(2026, 12, 2), "KPI006", 1, 140, "on_track", computed_at),
     ]
 
     results = calculate_fair_comparison(
