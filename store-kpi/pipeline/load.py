@@ -21,7 +21,7 @@ STORES = [
 
 # 2. MOCK SOURCE DATA
 
-MOCK_DATE = date(2026, 12, 2)
+MOCK_DATE = date(2026, 12, 3)
 
 
 POS_DATA = [
@@ -122,6 +122,8 @@ def load_stores() -> list[Store]:
 
 def filter_feed_data(data: list, business_date: date) -> dict:
     """Filter feed records by date and index by store_id."""
+
+    validate_business_date(business_date)
 
     return {
         record["store_id"]: record
@@ -254,7 +256,7 @@ if __name__ == "__main__":
 
     logging.basicConfig(level=logging.INFO)
 
-    test_date = date(2026, 12, 2)
+    test_date = date(2026, 12, 3)
     results = load_daily_inputs(test_date)
 
     for item in results:

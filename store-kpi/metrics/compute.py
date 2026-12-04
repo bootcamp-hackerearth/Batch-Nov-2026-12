@@ -39,7 +39,7 @@ def _get_source_value(source: str, daily_input: StoreDailyInput, store: Store):
 def _is_missing(source: str, value, completeness_flags: dict) -> bool:
     """
     True if the value is absent or its feed is not flagged complete (R-03).
-    Eg. If net_sales value is missing, set completeness_flag of pos to False.
+    Eg. If net_sales value is missing, the completeness_flag of pos will be False.
     """
     if value is None:
         return True
@@ -54,7 +54,7 @@ def _missing_result(definition, daily_input, computed_at) -> KPIValue:
         kpi_id=definition.kpi_id,
         kpi_version=definition.version,
         value=None,
-        status="missing",
+        status="no_data",
         computed_at=computed_at,
     )
 
@@ -100,13 +100,6 @@ def compute_kpi(
     target_value = get_target(store.format, daily_input.business_date, definition.kpi_id)
     if target_value is None:
         raise ValueError("Target value not found")
-
-    # if target_value != target.target_value:
-    #     raise ValueError("Target value does not match definition")
-    # if target.format != store.format:
-    #     raise ValueError("Target format does not match store format")
-    # if (target.month.year, target.month.month) != (business_date.year, business_date.month):
-    #     raise ValueError("Target does not match business date month")
 
     status = _determine_status(value, target_value, definition.higher_is_better)
 
@@ -159,18 +152,17 @@ def compute_store_kpis(
     Retrieves the effective definition and corresponding target
     for each KPI, then calls compute_kpi() to calculate its value.
 
-    Args:
-        daily_input: Daily input data for the store.
-        store: Store master object.
-        definitions: List of available KPI definitions.
-        computed_at: Timestamp when the computation is performed.
+    daily_input: Daily input data for the store.
+    store: Store master object.
+    definitions: List of available KPI definitions.
+    computed_at: Timestamp when the computation is performed.
 
-    Returns:
-        list[KPIValue]: Computed KPI results for the store.
+    Returns: list[KPIValue]: Computed KPI results for the store.
     """
 
     results = []
 
+    # Set of kpi_ids available in the catalogue. Eg. KPI001, KPI002 amd so on
     kpi_ids = {
         definition.kpi_id
         for definition in definitions
@@ -196,42 +188,6 @@ def compute_store_kpis(
     return results
 
 if __name__ == "__main__":
-    # definition = KPIDefinition(
-    #     kpi_id="K001",
-    #     version=1,
-    #     name="Conversion Rate",
-    #     formula="transactions / footfall",
-    #     numerator_source="transactions",
-    #     denominator_source="footfall",
-    #     unit="ratio",
-    #     higher_is_better=True,
-    #     owner="Store Operations",
-    #     effective_from=date(2026, 1, 1),
-    # )
-    # daily_input = StoreDailyInput(
-    #     store_id="S001",
-    #     business_date=date(2026, 12, 2),
-    #     net_sales=50000,
-    #     transactions=375,
-    #     footfall=1000,
-    #     labour_cost=8000,
-    #     shrink_value=500,
-    #     active_skus=1000,
-    #     in_stock_skus=950,
-    #     completeness_flags={"pos": True, "footfall": True, "labour": True, "stock": True},
-    # )
-    # store = Store("S001", "Supermarket", 5000, "South", date(2025, 1, 1))
-    # target = Target("Supermarket", date(2026, 12, 2), "K001", 0.40)
-
-    # result = compute_kpi(definition, daily_input, store, target, datetime.now())
-    # print(f"Store ID: {result.store_id}")
-    # print(f"KPI ID: {result.kpi_id}")
-    # print(f"Version: {result.kpi_version}")
-    # print(f"Date: {result.business_date}")
-    # print(f"Value: {result.value}")
-    # print(f"Status: {result.status}")
-    # print(f"Computed At: {result.computed_at}")
-
 
     # Running f-03 for all KPIs and stores with sample data.
     # Business date

@@ -1,12 +1,29 @@
-from datetime import date
+
+from datetime import date, datetime
+
 
 class Store:
     def __init__(self, store_id: str, format: str, selling_area_sqft: float, 
                  region: str, opened_on: date):
 
+        if not isinstance(store_id, str) or not store_id.strip():
+            raise ValueError("Store ID must be a non-empty string")
+
+        if not isinstance(format, str) or not format.strip():
+            raise ValueError("Store format must be a non-empty string")
+
+        if not isinstance(selling_area_sqft, (int, float)) or isinstance(selling_area_sqft, bool):
+            raise ValueError("Selling area must be numeric")
+
         if selling_area_sqft <= 0:
-            raise ValueError("Selling area cannot be 0 or negative")
-        
+            raise ValueError("Selling area must be positive")
+
+        if not isinstance(region, str) or not region.strip():
+            raise ValueError("Region must be a non-empty string")
+
+        if not isinstance(opened_on, date) or isinstance(opened_on, datetime):
+            raise ValueError("Opened on must be a valid date")
+
         self.store_id = store_id
         self.format = format
         self.selling_area_sqft = selling_area_sqft
