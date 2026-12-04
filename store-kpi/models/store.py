@@ -47,15 +47,15 @@ class StoreMaster:
             return NotImplemented
 
         return self.store_id == other.store_id
+if __name__=="__main__":
+ store1=StoreMaster("S001","Medium",2500,"kerala",date(2026,12,1))
+ store2=StoreMaster("S001","Medium",5000,"kerala",date(2026,12,4))
 
-store1=StoreMaster("S001","Medium",2500,"kerala",date(2026,12,1))
-store2=StoreMaster("S001","Medium",5000,"kerala",date(2026,12,4))
-
-print(store1)
-print(repr(store2))
-print(store1==store2)
-print(store1>store2)
-print(store1<store2)
+ print(store1)
+ print(repr(store2))
+ print(store1==store2)
+ print(store1>store2)
+ print(store1<store2)
    
 
 

@@ -1,5 +1,6 @@
 
 from datetime import datetime,date
+from models.custom_exception import IncompleteBusinessDayError
 
 from catalogue.catalogue import KPI_CATALOGUE
 from catalogue.definition import KPIDefinition
@@ -8,7 +9,14 @@ from models.kpi_value import ComputedValues
 from models.store_input import StoreDailyInput
 from models.store import StoreMaster
 from models.target import TargetPerDateFormat,get_target,TARGETS
+import logging
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s: %(message)s"
+)
+
+logger = logging.getLogger(__name__)
 
 def compute_kpi(
     raw_input: StoreDailyInput,
@@ -16,7 +24,11 @@ def compute_kpi(
     kpi: KPIDefinition,
     targets: list[TargetPerDateFormat]
 ) -> ComputedValues:
-
+    
+    if raw_input.business_date >= date.today():
+        raise IncompleteBusinessDayError(
+            "Metrics can only be computed for completed business days"
+        )
     # Step 1: Identify the available inputs from both objects
     sources = {
         "net_sales": raw_input.net_sales,
@@ -113,10 +125,10 @@ if __name__ == "__main__":
     # 1. Create StoreDailyInput object
     raw_input = StoreDailyInput(
         store_id="S001",
-        business_date=date(2026, 12, 2),
+        business_date=date(2026, 12, 9),
         net_sales=50000.0,
         transactions=200,
-        footfall=None,
+        footfall=1000,
         labour_cost=6250.0,
         shrink_value=500.0,
         active_skus=1000,
@@ -141,21 +153,22 @@ if __name__ == "__main__":
 
     
     # 5. Call compute_kpi()
-    result = compute_kpi(
+    try:
+     result = compute_kpi(
         raw_input=raw_input,
         store=store,
         kpi=kpi,
         targets=TARGETS
-    )
-
-    # 6. Print the ComputedValues object returned by compute_kpi()
-   # computed_value = result
-
-    print(result)
-    print(f"Store ID: {result.store_id}")
-    print(f"KPI ID: {result.kpi_id}")
-    print(f"Version: {result.kpi_version}")
-    print(f"Date: {result.business_date}")
-    print(f"Value: {result.value}")
-    print(f"Status: {result.status}")
-    print(f"Computed At: {result.computed_at}")
+     )
+    except IncompleteBusinessDayError as error:
+        logger.error("Cannot compute KPI: %s", error)
+    else:
+        # Print the ComputedValues object only when computation succeeded.
+        print(result)
+        print(f"Store ID: {result.store_id}")
+        print(f"KPI ID: {result.kpi_id}")
+        print(f"Version: {result.kpi_version}")
+        print(f"Date: {result.business_date}")
+        print(f"Value: {result.value}")
+        print(f"Status: {result.status}")
+        print(f"Computed At: {result.computed_at}")

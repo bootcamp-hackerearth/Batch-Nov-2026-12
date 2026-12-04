@@ -1,6 +1,6 @@
 
 from datetime import date, datetime, timedelta
-
+from models.custom_exception import IncompleteBusinessDayError
 from models.store import StoreMaster
 from models.store_input import StoreDailyInput
 from models.target import TargetPerDateFormat
@@ -135,13 +135,14 @@ def generate_computed_values(daily_inputs, targets, selected_kpis):
             except StopIteration:
              logger.exception("Failed to calculate KPI %s", kpi_id)
              continue
+            
             result = compute_kpi(
                 raw_input=raw_input,
                 store=store,
                 kpi=kpi,
                 targets=targets
-            )
-
+             )
+            
             computed_values.append(result)
 
     return computed_values
@@ -383,7 +384,7 @@ def show_three_worst_kpis(computed_values, yesterday):
 
 def main():
 
-    yesterday = date.today() - timedelta(days=1)
+    yesterday =date.today() - timedelta(days=1)
 
     # Generate mock inputs
     daily_inputs = create_daily_inputs()
