@@ -125,13 +125,13 @@ if __name__ == "__main__":
     # 1. Create StoreDailyInput object
     raw_input = StoreDailyInput(
         store_id="S001",
-        business_date=date(2026, 12, 9),
+        business_date=date(2026, 12, 3),
         net_sales=50000.0,
-        transactions=200,
+        transactions=20000,
         footfall=1000,
         labour_cost=6250.0,
         shrink_value=500.0,
-        active_skus=1000,
+        active_skus=200,
         in_stock_skus=950,
         
     )
