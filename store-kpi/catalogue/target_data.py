@@ -3,37 +3,38 @@ from datetime import date
 
 TARGETS = [
     # Supermarket - December 2026
-    Target("Supermarket", date(2026, 12, 1), "KPI001", 25.0),
-    Target("Supermarket", date(2026, 12, 1), "KPI002", 12.0),
-    Target("Supermarket", date(2026, 12, 1), "KPI003", 8.0),
+    Target("Supermarket", date(2026, 12, 1), "KPI001", 0.25),
+    Target("Supermarket", date(2026, 12, 1), "KPI002", 120.0),
+    Target("Supermarket", date(2026, 12, 1), "KPI003", 15.0),
     Target("Supermarket", date(2026, 12, 1), "KPI004", 1.5),
-    Target("Supermarket", date(2026, 12, 1), "KPI005", 95.0),
-    Target("Supermarket", date(2026, 12, 1), "KPI006", 450.0),
+    Target("Supermarket", date(2026, 12, 1), "KPI005", 0.95),
+    Target("Supermarket", date(2026, 12, 1), "KPI006", 12.0),
 
     # Convenience - December 2026
-    Target("Convenience", date(2026, 12, 1), "KPI001", 20.0),
-    Target("Convenience", date(2026, 12, 1), "KPI002", 10.0),
-    Target("Convenience", date(2026, 12, 1), "KPI003", 10.0),
+    Target("Convenience", date(2026, 12, 1), "KPI001", 0.20),
+    Target("Convenience", date(2026, 12, 1), "KPI002", 100.0),
+    Target("Convenience", date(2026, 12, 1), "KPI003", 18.0),
     Target("Convenience", date(2026, 12, 1), "KPI004", 2.0),
-    Target("Convenience", date(2026, 12, 1), "KPI005", 92.0),
-    Target("Convenience", date(2026, 12, 1), "KPI006", 350.0),
+    Target("Convenience", date(2026, 12, 1), "KPI005", 0.92),
+    Target("Convenience", date(2026, 12, 1), "KPI006", 11.0),
 
     # Hypermarket - December 2026
-    Target("Hypermarket", date(2026, 12, 1), "KPI001", 28.0),
-    Target("Hypermarket", date(2026, 12, 1), "KPI002", 15.0),
-    Target("Hypermarket", date(2026, 12, 1), "KPI003", 9.0),
+    Target("Hypermarket", date(2026, 12, 1), "KPI001", 0.28),
+    Target("Hypermarket", date(2026, 12, 1), "KPI002", 150.0),
+    Target("Hypermarket", date(2026, 12, 1), "KPI003", 12.0),
     Target("Hypermarket", date(2026, 12, 1), "KPI004", 1.2),
-    Target("Hypermarket", date(2026, 12, 1), "KPI005", 97.0),
-    Target("Hypermarket", date(2026, 12, 1), "KPI006", 500.0),
+    Target("Hypermarket", date(2026, 12, 1), "KPI005", 0.97),
+    Target("Hypermarket", date(2026, 12, 1), "KPI006", 15.0),
 
     # Supermarket - January 2027
-    Target("Supermarket", date(2027, 1, 1), "KPI001", 26.0),
-    Target("Supermarket", date(2027, 1, 1), "KPI002", 12.5),
-    Target("Supermarket", date(2027, 1, 1), "KPI003", 8.5),
+    Target("Supermarket", date(2027, 1, 1), "KPI001", 0.26),
+    Target("Supermarket", date(2027, 1, 1), "KPI002", 125.0),
+    Target("Supermarket", date(2027, 1, 1), "KPI003", 14.0),
     Target("Supermarket", date(2027, 1, 1), "KPI004", 1.4),
-    Target("Supermarket", date(2027, 1, 1), "KPI005", 96.0),
-    Target("Supermarket", date(2027, 1, 1), "KPI006", 460.0),
+    Target("Supermarket", date(2027, 1, 1), "KPI005", 0.96),
+    Target("Supermarket", date(2027, 1, 1), "KPI006", 13.0),
 ]
+
 
 def get_target(store_format, business_date, kpi_id):
     if store_format == "Express":

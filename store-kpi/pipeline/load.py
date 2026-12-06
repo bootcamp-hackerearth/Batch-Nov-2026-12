@@ -2,8 +2,8 @@
 from datetime import date
 import logging
 
-from catalogue.store import Store
-from catalogue.store_daily_input import StoreDailyInput
+from catalogue import Store
+from catalogue import StoreDailyInput
 
 from pipeline.exceptions import FeedUnavailableError
 from pipeline.decorators import timed
