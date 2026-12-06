@@ -17,6 +17,7 @@ STORES = [
     Store("S001", "Supermarket", 5000, "North", date(2025, 12, 2)),
     Store("S002", "Supermarket", 6000, "South", date(2025, 12, 2)),
     Store("S003", "Express", 2000, "West", date(2025, 12, 2)),
+    Store("S004", "Supermarket", 5500, "East", date(2025, 12, 2))
 ]
 
 # 2. MOCK SOURCE DATA
@@ -43,6 +44,12 @@ POS_DATA = [
         "net_sales": 22000.0,
         "transactions": 260,
     },
+    {
+    "store_id": "S004",
+    "business_date": MOCK_DATE,
+    "net_sales": 60500.0,
+    "transactions": 500,
+    }
 ]
 
 
@@ -62,6 +69,11 @@ FOOTFALL_DATA = [
         "business_date": MOCK_DATE,
         "footfall": None,
     },
+    {
+    "store_id": "S004",
+    "business_date": MOCK_DATE,
+    "footfall": 1250,
+    }
 ]
 
 
@@ -81,6 +93,11 @@ LABOUR_DATA = [
         "business_date": MOCK_DATE,
         "labour_cost": 22000.0,
     },
+    {
+    "store_id": "S004",
+    "business_date": MOCK_DATE,
+    "labour_cost": 48000.0,
+    }
 ]
 
 
@@ -106,6 +123,13 @@ STOCK_DATA = [
         "active_skus": 400,
         "in_stock_skus": 385,
     },
+    {
+    "store_id": "S004",
+    "business_date": MOCK_DATE,
+    "shrink_value": 550.0,
+    "active_skus": 1100,
+    "in_stock_skus": 1078,
+    }
 ]
 
 

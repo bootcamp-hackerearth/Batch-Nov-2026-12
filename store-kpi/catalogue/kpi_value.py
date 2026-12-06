@@ -2,7 +2,7 @@ from datetime import date
 import time
 
 
-from datetime import date, time, datetime
+from datetime import date, datetime
 import math
 
 
@@ -67,7 +67,7 @@ if __name__ == "__main__":
         1,
         100.0,
         "on_track",
-        datetime.now().time()
+        datetime.now()
     )
 
     print(kpi_value)

@@ -8,13 +8,13 @@ from metrics.compute import compute_store_kpis
 STORE_ID = "S001"
 
 
-def display_dashboard():
+def display_dashboard(business_date = None):
 
     stores = load_stores()
     store = next(s for s in stores if s.store_id == STORE_ID)
 
     definitions = KPI_CATALOGUE
-    yesterday = date.today() - timedelta(days=1)
+    yesterday = business_date or (date.today() - timedelta(days=1))
 
     trend = {}
     yesterday_results = []
