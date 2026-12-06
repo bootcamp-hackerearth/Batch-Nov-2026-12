@@ -2,7 +2,6 @@
 import pytest
 
 from pipeline.completeness import set_completeness_flag
-from pipeline.load import create_store_validator
 from models.store import StoreMaster
 from datetime import date
 

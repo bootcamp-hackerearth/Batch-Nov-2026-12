@@ -7,7 +7,7 @@ class StoreMaster:
         store_id: str,
         format: str,
         selling_area_sqft: int,
-        region: str,
+        region,
         opened_on: date
     ):
         self.store_id = store_id
@@ -15,9 +15,9 @@ class StoreMaster:
         self.selling_area_sqft = selling_area_sqft
         self.region = region
         self.opened_on = opened_on
-
+        
     def __str__(self):
-        return f"Store {self.store_id} ({self.format})"
+        return f"Store {self.store_id} of format {self.format}"
 
     def __repr__(self):
         return(
@@ -27,23 +27,13 @@ class StoreMaster:
             f"region='{self.region}', "
             f"opened_on={self.opened_on})"
         )
-        
-    def __str__(self):
-        return f"Store {self.store_id} ({self.format})"
-
-    
-    def __eq__(self, other):
-        if not isinstance(other, StoreMaster):
-            return NotImplemented
-        return self.store_id == other.store_id
-
     def __lt__(self, other):
         return self.selling_area_sqft < other.selling_area_sqft
 
     def __gt__(self, other):
         return self.selling_area_sqft > other.selling_area_sqft
     def __eq__(self, other):
-        if not isinstance(other, StoreMaster):
+        if not isinstance(other,StoreMaster):
             return NotImplemented
 
         return self.store_id == other.store_id
@@ -56,6 +46,6 @@ if __name__=="__main__":
  print(store1==store2)
  print(store1>store2)
  print(store1<store2)
-   
+ 
 
 

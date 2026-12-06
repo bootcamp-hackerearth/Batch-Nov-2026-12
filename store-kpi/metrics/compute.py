@@ -128,7 +128,7 @@ if __name__ == "__main__":
         business_date=date(2026, 12, 3),
         net_sales=50000.0,
         transactions=20000,
-        footfall=1000,
+        footfall=0,
         labour_cost=6250.0,
         shrink_value=500.0,
         active_skus=200,
@@ -162,6 +162,8 @@ if __name__ == "__main__":
      )
     except IncompleteBusinessDayError as error:
         logger.error("Cannot compute KPI: %s", error)
+    except ValueError as e:
+        logger.error("Invalid KPI computation: %s", e)
     else:
         # Print the ComputedValues object only when computation succeeded.
         print(result)

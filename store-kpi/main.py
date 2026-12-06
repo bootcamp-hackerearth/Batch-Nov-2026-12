@@ -77,7 +77,7 @@ def create_targets():
 # ==================================================
 
 MOCK_DATA = [
-    (52000, 210, 600, 6200, 500, 1000, 985),
+    (52000, 210, 0, 6200, 500, 1000, 985),
     (48000, 190, 590, 6500, 650, 1000, 980),
     (55000, 220, 610, 6800, 400, 1000, 990),
     (51000, 205, 620, 6600, 700, 1000, 975),
@@ -136,15 +136,20 @@ def generate_computed_values(daily_inputs, targets, selected_kpis):
              logger.exception("Failed to calculate KPI %s", kpi_id)
              continue
             
-            result = compute_kpi(
+            try:
+               result = compute_kpi(
                 raw_input=raw_input,
                 store=store,
                 kpi=kpi,
                 targets=targets
-             )
+              )
             
-            computed_values.append(result)
-
+               computed_values.append(result)
+            except IncompleteBusinessDayError as error:
+                    logger.error("Cannot compute KPI: %s", error)
+            except ValueError as e:
+                logger.error("Invalid KPI computation: %s", e)
+    
     return computed_values
 # ==================================================
 # 5. TABLE DISPLAY FUNCTION

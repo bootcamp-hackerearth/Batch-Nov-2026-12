@@ -47,7 +47,7 @@ if __name__ == "__main__":
         store_id="S001",
         business_date=date(2026, 12, 2),
         net_sales=10000.00,
-        transactions=None,
+        transactions=200,
         footfall=200,
         labour_cost=3000.00,
         shrink_value=500.00,

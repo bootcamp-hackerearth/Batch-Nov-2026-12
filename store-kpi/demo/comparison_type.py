@@ -1,6 +1,6 @@
 from abc import ABC,abstractmethod
 from statistics import median
-from models.decorator import log_execution_time
+from demo.decorator import log_execution_time
 
 
 class BaseComparison(ABC):
@@ -17,15 +17,13 @@ class FairComparison(BaseComparison):
     @log_execution_time
     def compare(self, values):
         format_median = median(values.values())
-
-
+    
         results = {}
 
         for store_id, value in values.items():
             results[store_id] = (value / format_median) * 100
 
         return {
-            "available": True,
             "median": format_median,
             "results": results
         }
@@ -36,7 +34,6 @@ class TargetComparison(BaseComparison):
     def __init__(self, kpi_id,Target):
         super().__init__(kpi_id)
         self.Target=Target
-
     def compare(self,values):
         return {
             
@@ -53,8 +50,6 @@ if __name__ == "__main__":
         "S003": 30
     }
 
-    # base = BaseComparison("sales_per_sqft")
-    # print("Parent class:", base.kpi_id)
 
     fair = FairComparison("sales_per_sqft")
     print("\nFair comparison:")
@@ -63,3 +58,4 @@ if __name__ == "__main__":
     target_compare=TargetComparison("sales_per_sqft",30)
     print("\nTarget comparison:")
     print(target_compare.compare(values))
+    

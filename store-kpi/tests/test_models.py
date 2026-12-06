@@ -29,7 +29,7 @@ def test_store_str():
         date(2023, 1, 1)
     )
 
-    assert str(store) == "Store S001 (Medium)"
+    assert str(store) == "Store S001 of format Medium"
 
 
 def test_store_repr():

@@ -91,4 +91,5 @@ if __name__ == "__main__":
 
    
    print(next(k1))
+   print("="*90)
    print(next(k1))
