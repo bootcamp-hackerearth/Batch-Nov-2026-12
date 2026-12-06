@@ -1,7 +1,6 @@
 from datetime import date, datetime
 
-from catalogue.kpi_catalogue import KPI_CATALOGUE
-from catalogue.restatement import create_restatement
+from catalogue import KPI_CATALOGUE, create_restatement
 from comparison.fair import calculate_fair_comparison
 from comparison.exceptions import InsufficientStoresError
 from metrics.compute import compute_store_kpis
