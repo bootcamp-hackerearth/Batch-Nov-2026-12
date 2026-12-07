@@ -157,3 +157,55 @@ def test_compute_store_kpis(definition, daily_input, store, computed_at):
     assert len(results) == 1
     assert results[0].kpi_id == "KPI001"
     assert results[0].value == 125
+
+
+# T-01: Conversion rate
+def test_conversion_rate(daily_input, store, computed_at):
+
+    definition = KPIDefinition(
+        kpi_id="KPI001",
+        name="Conversion Rate",
+        formula="transactions / footfall",
+        numerator_source="transactions",
+        denominator_source="footfall",
+        unit="ratio",
+        owner="Sales",
+        version=1,
+        effective_from=date(2026, 1, 1),
+        higher_is_better=True
+    )
+
+    daily_input.transactions = 400
+    daily_input.footfall = 1000
+
+    result = compute_kpi(
+        definition, daily_input, store, computed_at
+    )
+
+    assert result.value == pytest.approx(0.40)
+
+
+# T-02: Labour percentage
+def test_labour_percentage(daily_input, store, computed_at):
+
+    definition = KPIDefinition(
+        kpi_id="KPI003",
+        name="Labour Percentage",
+        formula="100 * labour_cost / net_sales",
+        numerator_source="labour_cost",
+        denominator_source="net_sales",
+        unit="percentage",
+        owner="Finance",
+        version=1,
+        effective_from=date(2026, 1, 1),
+        higher_is_better=False
+    )
+
+    daily_input.labour_cost = 50000
+    daily_input.net_sales = 400000
+
+    result = compute_kpi(
+        definition, daily_input, store, computed_at
+    )
+
+    assert result.value == pytest.approx(12.5)

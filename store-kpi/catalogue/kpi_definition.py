@@ -64,7 +64,7 @@ class KPIDefinition:
 
 if __name__ == "__main__":
     kpi = KPIDefinition(
-        kpi_id="  ",
+        kpi_id="KPI001",
         version=1,
         name="Conversion Rate",
         formula="conversion_rate = transactions / footfall",

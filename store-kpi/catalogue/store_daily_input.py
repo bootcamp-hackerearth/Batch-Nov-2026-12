@@ -75,7 +75,7 @@ if __name__ == "__main__":
         shrink_value=500.0,
         active_skus=1200,
         in_stock_skus=1100,
-        completeness_flags={"pos": True, "footfall": True, "labour": True, "stock": True}
+        completeness_flags={"net_sales": True, "footfall": True, "transactions": True, "footfall": True}
     )
 
     print(store_daily_input)
