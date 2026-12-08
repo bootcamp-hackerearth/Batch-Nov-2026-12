@@ -48,7 +48,11 @@ KPI_TARGETS = {
 SELECTED_KPIS = [
     "conversion_rate",
     "sales_per_sqft",
-    "labour_pct","in_stock_rate"
+    "labour_pct",
+    "in_stock_rate",
+    "shrink_pct",
+    "avg_transaction_value",
+
 ]
 
 
@@ -77,7 +81,7 @@ def create_targets():
 # ==================================================
 
 MOCK_DATA = [
-    (52000, 210, 0, 6200, 500, 1000, 985),
+    (52000, 210, 550, 6200, 500, 1000, 985),
     (48000, 190, 590, 6500, 650, 1000, 980),
     (55000, 220, 610, 6800, 400, 1000, 990),
     (51000, 205, 620, 6600, 700, 1000, 975),
