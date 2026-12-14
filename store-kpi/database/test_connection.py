@@ -1,6 +1,7 @@
 from getpass import getpass
 from sqlalchemy import create_engine, URL
-from kpi_definition_model import create_table
+from database.store_models import StoreModel, StoreDailyInputModel
+from database.kpi_definition_model import Base
 
 password = getpass("Enter MySQL root password: ")
 
@@ -17,8 +18,8 @@ engine = create_engine(connection_url)
 try:
     with engine.connect() as connection:
         print("Successfully connected to store_kpi!")
-    create_table(engine)
-    print("kpi_definition table created successfully!")
+    Base.metadata.create_all(engine)
+    print("All database tables checked/created successfully!")
 except Exception as error:
     print("Connection failed:", error)
 finally:
