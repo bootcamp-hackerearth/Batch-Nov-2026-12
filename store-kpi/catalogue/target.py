@@ -32,5 +32,5 @@ class Target:
 
 
 if __name__ == "__main__":
-    target = Target("monthly", date(2024, 6, 1), "sales", 10000.0)
+    target = Target(("Supermarket", date(2026, 12, 1), "KPI001", 0.25))
     print(target)

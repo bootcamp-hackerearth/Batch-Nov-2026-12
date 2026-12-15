@@ -191,7 +191,7 @@ if __name__ == "__main__":
 
     # Running f-03 for all KPIs and stores with sample data.
     # Business date
-    business_date = date(2026, 12, 2)
+    business_date = date(2026, 12, 3)
 
     # Load daily inputs and stores
     daily_inputs = load_daily_inputs(business_date)   # From load.py

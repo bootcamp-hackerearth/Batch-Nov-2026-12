@@ -53,10 +53,9 @@ def get_target(store_format, business_date, kpi_id):
     return None
 
 if __name__ == "__main__":
-    # Example usage
     store_format = "Supermarket"
     business_date = date(2026, 12, 1)
-    kpi_id = "KPI005"
+    kpi_id = "KPI001"
 
     target_value = get_target(store_format, business_date, kpi_id)
     if target_value is not None:
