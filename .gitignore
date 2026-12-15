@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+venv/
+.venv/
+env/
+.env
+.vscode/
+.coverage
+htmlcov/
+python_fundamentals_demo.py
+demo files/
