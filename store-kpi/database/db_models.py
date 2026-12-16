@@ -245,6 +245,12 @@ class KPIValueModel(Base):
              "kpi_definition.version"],
             ondelete="RESTRICT"
         ),
+        ForeignKeyConstraint(
+            ["store_id", "business_date"],
+            ["store_daily_input.store_id",
+             "store_daily_input.business_date"],
+            ondelete="RESTRICT"
+)
     )
 
 
