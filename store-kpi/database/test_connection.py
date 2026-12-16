@@ -2,6 +2,8 @@ from getpass import getpass
 from sqlalchemy import create_engine, URL
 from database.store_models import StoreModel, StoreDailyInputModel
 from database.kpi_definition_model import Base
+from database.kpi_value_model import KPIValueModel
+from database.target_model import TargetModel
 
 password = getpass("Enter MySQL root password: ")
 
