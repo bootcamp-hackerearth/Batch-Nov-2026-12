@@ -1,0 +1,285 @@
+
+{
+  "info": {
+    "name": "Store KPI REST API v1",
+    "_postman_id": "b7c9d810-4f2a-4c3e-9a1b-8e2f4a9d1001",
+    "description": "Governed Store KPI endpoints covering daily store metrics, 7-day trends, regional rankings, format-adjusted fair comparison (R-06), KPI versioning (F-01), and append-only restatements (F-07, R-05).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000", "type": "string" },
+    { "key": "store_id", "value": "S01", "type": "string" },
+    { "key": "region", "value": "South", "type": "string" },
+    { "key": "business_date", "value": "2026-12-01", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Store Daily KPIs (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Contains store and kpis array', function () {",
+              "  pm.expect(body).to.have.property('store');",
+              "  pm.expect(body.kpis).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/{{store_id}}/kpis?date={{business_date}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "{{store_id}}", "kpis"],
+          "query": [{ "key": "date", "value": "{{business_date}}" }]
+        }
+      }
+    },
+    {
+      "name": "2. Store Daily KPIs - Unknown Store (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Error code is STORE_NOT_FOUND', function () {",
+              "  pm.expect(pm.response.json().error.code).to.eql('STORE_NOT_FOUND');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/UNKNOWN_999/kpis?date={{business_date}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "UNKNOWN_999", "kpis"],
+          "query": [{ "key": "date", "value": "{{business_date}}" }]
+        }
+      }
+    },
+    {
+      "name": "3. Store Daily KPIs - Future Date R-01 (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+              "pm.test('Error code is UNPROCESSABLE_BUSINESS_DATE', function () {",
+              "  pm.expect(pm.response.json().error.code).to.eql('UNPROCESSABLE_BUSINESS_DATE');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/{{store_id}}/kpis?date=2099-12-31",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "{{store_id}}", "kpis"],
+          "query": [{ "key": "date", "value": "2099-12-31" }]
+        }
+      }
+    },
+    {
+      "name": "4. Store 7-Day Trend (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Trend has 7 entries', function () {",
+              "  pm.expect(pm.response.json().trend.length).to.eql(7);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/{{store_id}}/trend?kpi=NET_SALES&days=7",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "{{store_id}}", "trend"],
+          "query": [
+            { "key": "kpi", "value": "NET_SALES" },
+            { "key": "days", "value": "7" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Regional Ranking by In-Stock Rate (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Contains rankings array', function () {",
+              "  pm.expect(pm.response.json().rankings).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/regions/{{region}}/ranking?kpi=in_stock_rate&date={{business_date}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "regions", "{{region}}", "ranking"],
+          "query": [
+            { "key": "kpi", "value": "in_stock_rate" },
+            { "key": "date", "value": "{{business_date}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Format-Adjusted Fair Comparison (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Baseline equals 100', function () {",
+              "  pm.expect(pm.response.json().index_baseline).to.eql(100);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/{{store_id}}/comparison?date={{business_date}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "{{store_id}}", "comparison"],
+          "query": [{ "key": "date", "value": "{{business_date}}" }]
+        }
+      }
+    },
+    {
+      "name": "7. Admin Create KPI Definition v2 (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 or 409 if already created', function () {",
+              "  pm.expect([201, 409]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Role", "value": "admin" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kpi_id\": \"ATV\",\n  \"formula\": \"net_sales / footfall\",\n  \"numerator_source\": \"net_sales\",\n  \"denominator_source\": \"footfall\",\n  \"owner\": \"Head Office\",\n  \"effective_from\": \"2026-12-01\",\n  \"restate_existing\": false\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/kpi-definitions",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "kpi-definitions"]
+        }
+      }
+    },
+    {
+      "name": "8. Admin Restatement Without Role (403 Forbidden)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
+              "pm.test('Error code is ADMIN_ROLE_REQUIRED', function () {",
+              "  pm.expect(pm.response.json().error.code).to.eql('ADMIN_ROLE_REQUIRED');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Role", "value": "store_manager" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kpi_id\": \"ATV\",\n  \"kpi_version\": 2,\n  \"start_date\": \"2026-12-01\",\n  \"end_date\": \"2026-12-01\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/restatements",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "restatements"]
+        }
+      }
+    },
+    {
+      "name": "9. Admin Restatement With Admin Role (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Returns audit trail', function () {",
+              "  pm.expect(pm.response.json()).to.have.property('audit_trail');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Role", "value": "admin" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kpi_id\": \"ATV\",\n  \"kpi_version\": 2,\n  \"start_date\": \"2026-12-01\",\n  \"end_date\": \"2026-12-01\",\n  \"reason\": \"Backfill ATV v2 footfall denominator\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/restatements",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "restatements"]
+        }
+      }
+    }
+  ]
+}

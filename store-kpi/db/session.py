@@ -1,9 +1,13 @@
 import os
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Iterator
 
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
@@ -11,7 +15,9 @@ DATABASE_URL = os.getenv(
 )
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True, future=True)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+SessionLocal = sessionmaker(
+    bind=engine, autoflush=False, autocommit=False, expire_on_commit=False
+)
 
 
 @contextmanager

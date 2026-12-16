@@ -2,4 +2,6 @@ pytest
 SQLAlchemy
 pymysql
 Flask
+Flask-SQLAlchemy
+Flask-Migrate
 python-dotenv
