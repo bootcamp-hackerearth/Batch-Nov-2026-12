@@ -4,6 +4,10 @@ import os
 
 from app.base import Base
 from app.models.kpi_definition import KPIDefinitionModel
+from app.models.store import StoreModel
+from app.models.store_daily_input import StoreDailyInputModel
+from app.models.target import TargetModel
+from app.models.kpi_value import KPIValueModel
 
 load_dotenv()
 
