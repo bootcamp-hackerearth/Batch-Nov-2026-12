@@ -8,7 +8,7 @@ def _determine_status(value: float, target_value: float, higher_is_better: bool)
         raise ValueError("Target value must be greater than zero")
 
     if higher_is_better:
-        achievement = value / target_value * 100
+        achievement = float(value) / float(target_value) * 100
     else:
         achievement = inf if value == 0 else target_value / value * 100
 
