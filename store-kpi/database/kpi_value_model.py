@@ -1,4 +1,3 @@
-
 from sqlalchemy import Column, String, Integer, Date, Numeric, DateTime, ForeignKeyConstraint
 from database.kpi_definition_model import Base
 
