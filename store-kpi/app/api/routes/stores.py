@@ -10,8 +10,11 @@ from app.models.kpi_definition import KPIDefinitionModel
 
 stores_bp = Blueprint("stores", __name__)
 
-@stores_bp.route("/stores/<store_id>/kpis", methods=["GET"])
+@stores_bp.route("/<store_id>/kpis", methods=["GET"])
 def get_store_kpis(store_id):
+    '''
+    Fetch the computed KPI values for the given store and business date.
+    '''
 
     date_str = request.args.get("date")
 
@@ -57,9 +60,13 @@ def get_store_kpis(store_id):
             "kpis": kpis
         }), 200
 
-@stores_bp.route("/stores/<store_id>/trend", methods=["GET"])
+@stores_bp.route("/<store_id>/trend", methods=["GET"])
 def get_store_trend(store_id):
-
+    '''
+    Returns the KPI trend for the given store and KPI for the specified 
+    no. of days.
+    '''
+    
     kpi_id = request.args.get("kpi")
     days_str = request.args.get("days", "7")
 
