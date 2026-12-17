@@ -40,13 +40,13 @@ def calculate_kpi_status(
     logger.info("Calculated attainment: %.2f", attainment)
 
     if attainment >= Config.ON_TRACK_PCT / 100:
-        status = "on_track"
+        status = "ON_TRACK"
 
     elif attainment >= Config.WATCH_PCT / 100:
-        status = "watch"
+        status = "WATCH"
 
     else:
-        status = "off_track"
+        status = "OFF_TRACK"
 
     logger.info("KPI status determined: %s", status)
 

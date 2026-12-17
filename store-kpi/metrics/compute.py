@@ -1,33 +1,14 @@
 
 from datetime import date, datetime
 
-from models.custom_exception import IncompleteBusinessDayError
-from models.kpi_value import ComputedValues
 from metrics.status import calculate_kpi_status
 
 
-def compute_kpi(
-    raw_input,
-    store,
-    kpi,
-    targets
-) -> ComputedValues:
-    """
-    Compute one KPI using SQLAlchemy database model objects.
-
-    Parameters:
-        raw_input: StoreDailyInputModel object
-        store: StoreModel object
-        kpi: KPIDefinitionModel object
-        targets: List of TargetModel objects
-
-    Returns:
-        ComputedValues object
-    """
+def compute_kpi(raw_input, store, kpi, targets):
 
     # Step 1: Validate completed business day
     if raw_input.business_date >= date.today():
-        raise IncompleteBusinessDayError(
+        raise ValueError(
             "Metrics can only be computed for completed business days"
         )
 
@@ -51,6 +32,16 @@ def compute_kpi(
 
     completeness_flags = raw_input.completeness_flags or {}
 
+    flag_mapping = {
+        "net_sales": "pos",
+        "transactions": "pos",
+        "labour_cost": "labour",
+        "footfall": "footfall",
+        "shrink_value": "pos",
+        "active_skus": "pos",
+        "in_stock_skus": "pos"
+    }
+
     for source in required_inputs:
 
         if source not in sources:
@@ -60,22 +51,26 @@ def compute_kpi(
 
         if source == "selling_area_sqft":
             is_complete = sources[source] is not None
+
         else:
+            flag_source = flag_mapping.get(source)
+
             is_complete = (
-                completeness_flags.get(source, False)
+                flag_source is not None
+                and completeness_flags.get(flag_source, False)
                 and sources[source] is not None
             )
 
         if not is_complete:
-            return ComputedValues(
-                store_id=raw_input.store_id,
-                business_date=raw_input.business_date,
-                kpi_id=kpi.kpi_id,
-                kpi_version=kpi.version,
-                value=None,
-                status="missing",
-                computed_at=datetime.now()
-            )
+            return {
+                "store_id": raw_input.store_id,
+                "business_date": raw_input.business_date,
+                "kpi_id": kpi.kpi_id,
+                "kpi_version": kpi.version,
+                "value": None,
+                "status": "missing",
+                "computed_at": datetime.now()
+            }
 
     # Step 4: Calculate KPI value
     numerator = float(sources[kpi.numerator_source])
@@ -107,15 +102,15 @@ def compute_kpi(
 
     # Step 6: Handle missing target
     if target_value is None:
-        return ComputedValues(
-            store_id=raw_input.store_id,
-            business_date=raw_input.business_date,
-            kpi_id=kpi.kpi_id,
-            kpi_version=kpi.version,
-            value=value,
-            status="missing",
-            computed_at=datetime.now()
-        )
+        return {
+            "store_id": raw_input.store_id,
+            "business_date": raw_input.business_date,
+            "kpi_id": kpi.kpi_id,
+            "kpi_version": kpi.version,
+            "value": value,
+            "status": "missing",
+            "computed_at": datetime.now()
+        }
 
     # Step 7: Validate KPI value and target
     if target_value <= 0 or value < 0:
@@ -131,12 +126,12 @@ def compute_kpi(
     )
 
     # Step 9: Return computed result
-    return ComputedValues(
-        store_id=raw_input.store_id,
-        business_date=raw_input.business_date,
-        kpi_id=kpi.kpi_id,
-        kpi_version=kpi.version,
-        value=value,
-        status=status,
-        computed_at=datetime.now()
-    )
+    return {
+        "store_id": raw_input.store_id,
+        "business_date": raw_input.business_date,
+        "kpi_id": kpi.kpi_id,
+        "kpi_version": kpi.version,
+        "value": value,
+        "status": status,
+        "computed_at": datetime.now()
+    }
