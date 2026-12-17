@@ -1,13 +1,13 @@
 
+import os
 import sys
 from datetime import date
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
@@ -15,34 +15,42 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from api import create_app
-from database.base import Base
 from database.db_models import StoreModel
 
+load_dotenv(ROOT_DIR / ".env")
 
-@pytest.fixture
+
+@pytest.fixture(scope="function")
 def region_ranking_client():
+    """Flask test client backed by MySQL with transaction rollback."""
+
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not set in .env")
 
     engine = create_engine(
-        "sqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
+        database_url,
         future=True,
+        pool_pre_ping=True,
     )
 
-    Base.metadata.create_all(engine)
+    connection = engine.connect()
+    transaction = connection.begin()
 
     TestSessionLocal = sessionmaker(
-        bind=engine,
+        bind=connection,
         autoflush=False,
         autocommit=False,
         expire_on_commit=False,
+        future=True,
     )
-
-    store_id = f"TEST_{uuid4().hex[:12]}"
 
     session = TestSessionLocal()
 
     try:
+        store_id = "TEST_REGION_09_10"
+
         session.add(
             StoreModel(
                 store_id=store_id,
@@ -53,14 +61,18 @@ def region_ranking_client():
             )
         )
 
-        session.commit()
+        session.flush()
+
+    except Exception:
+        transaction.rollback()
+        raise
 
     finally:
         session.close()
 
     app = create_app(
         "testing",
-        session_factory=TestSessionLocal
+        session_factory=TestSessionLocal,
     )
 
     app.config["TESTING"] = True
@@ -68,18 +80,11 @@ def region_ranking_client():
     try:
         with app.test_client() as client:
             yield client
+
     finally:
-        session = TestSessionLocal()
-
-        try:
-            store = session.get(StoreModel, store_id)
-
-            if store is not None:
-                session.delete(store)
-                session.commit()
-        finally:
-            session.close()
-            engine.dispose()
+        transaction.rollback()
+        connection.close()
+        engine.dispose()
 
 
 # ==========================================
