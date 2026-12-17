@@ -8,6 +8,9 @@ from app.models.store import StoreModel
 from app.models.kpi_value import KPIValueModel
 from app.models.kpi_definition import KPIDefinitionModel
 
+from comparison.fair import calculate_fair_comparison
+from comparison.exceptions import InsufficientStoresError
+
 stores_bp = Blueprint("stores", __name__)
 
 @stores_bp.route("/<store_id>/kpis", methods=["GET"])
@@ -66,7 +69,7 @@ def get_store_trend(store_id):
     Returns the KPI trend for the given store and KPI for the specified 
     no. of days.
     '''
-    
+
     kpi_id = request.args.get("kpi")
     days_str = request.args.get("days", "7")
 
@@ -119,3 +122,78 @@ def get_store_trend(store_id):
             })
 
         return jsonify(trend), 200
+
+
+
+@stores_bp.route("/<store_id>/comparison", methods=["GET"])
+def get_store_comparison(store_id):
+
+    date_str = request.args.get("date")
+
+    if not date_str:
+        return jsonify({"error": "Date is required"}), 400
+
+    try:
+        business_date = date.fromisoformat(date_str)
+    except ValueError:
+        return jsonify({"error": "Invalid date format"}), 400
+
+    with SessionLocal() as session:
+
+        # Get requested store
+        query = select(StoreModel).where(
+            StoreModel.store_id == store_id
+        )
+        store = session.execute(query).scalars().first()
+
+        if store is None:
+            return jsonify({"error": "Store not found"}), 404
+
+        # Get stores belonging to the same format
+        query = select(StoreModel).where(
+            StoreModel.format == store.format
+        )
+        stores = session.execute(query).scalars().all()
+
+        store_ids = [s.store_id for s in stores]
+
+        query = select(KPIValueModel).where(
+            KPIValueModel.store_id.in_(store_ids),
+            KPIValueModel.business_date == business_date
+        )
+        kpi_values = session.execute(query).scalars().all()
+
+        # Get unique KPI IDs
+        kpi_ids = set(kpi.kpi_id for kpi in kpi_values)
+
+        results = []
+
+        try:
+            for kpi_id in kpi_ids:
+
+                query = select(KPIDefinitionModel).where(
+                    KPIDefinitionModel.kpi_id == kpi_id
+                )
+
+                definition = session.execute(query).scalars().first()
+
+                name = definition.name if definition else kpi_id
+
+                index = calculate_fair_comparison(
+                    stores,
+                    kpi_values,
+                    store_id,
+                    kpi_id,
+                    business_date
+                )
+
+                if index is not None:
+                    results.append({
+                        "kpi_id": kpi_id,
+                        "kpi_name": name,
+                        "index": float(index)
+                    })
+
+        except InsufficientStoresError as e:
+            return jsonify({"error": str(e)}), 404
+        return jsonify(results), 200
