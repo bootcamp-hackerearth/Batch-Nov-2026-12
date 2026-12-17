@@ -1,0 +1,157 @@
+{
+  "info": {
+    "name": "Store KPI REST API v1",
+    "_postman_id": "b7c9d810-4f2a-4c3e-9a1b-8e2f4a9d1001",
+    "description": "Governed Store KPI endpoints covering daily store metrics, 7-day trends, regional rankings, format-adjusted fair comparison (R-06), KPI versioning (F-01), and append-only restatements (F-07, R-05).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000", "type": "string" },
+    { "key": "store_id", "value": "S01", "type": "string" },
+    { "key": "region", "value": "South", "type": "string" },
+    { "key": "business_date", "value": "2026-12-01", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Store Daily KPIs (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/{{store_id}}/kpis?date={{business_date}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "{{store_id}}", "kpis"],
+          "query": [{ "key": "date", "value": "{{business_date}}" }]
+        }
+      }
+    },
+    {
+      "name": "2. Store Daily KPIs - Unknown Store (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/UNKNOWN_999/kpis?date={{business_date}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "UNKNOWN_999", "kpis"],
+          "query": [{ "key": "date", "value": "{{business_date}}" }]
+        }
+      }
+    },
+    {
+      "name": "3. Store Daily KPIs - Future Date R-01 (422)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/{{store_id}}/kpis?date=2099-12-31",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "{{store_id}}", "kpis"],
+          "query": [{ "key": "date", "value": "2099-12-31" }]
+        }
+      }
+    },
+    {
+      "name": "4. Store 7-Day Trend (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/{{store_id}}/trend?kpi=NET_SALES&days=7",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "{{store_id}}", "trend"],
+          "query": [
+            { "key": "kpi", "value": "NET_SALES" },
+            { "key": "days", "value": "7" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Regional Ranking by In-Stock Rate (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/regions/{{region}}/ranking?kpi=in_stock_rate&date={{business_date}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "regions", "{{region}}", "ranking"],
+          "query": [
+            { "key": "kpi", "value": "in_stock_rate" },
+            { "key": "date", "value": "{{business_date}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Format-Adjusted Fair Comparison (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stores/{{store_id}}/comparison?date={{business_date}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stores", "{{store_id}}", "comparison"],
+          "query": [{ "key": "date", "value": "{{business_date}}" }]
+        }
+      }
+    },
+    {
+      "name": "7. Admin Create KPI Definition v2 (201 / 409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Role", "value": "admin" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kpi_id\": \"ATV\",\n  \"formula\": \"net_sales / footfall\",\n  \"numerator_source\": \"net_sales\",\n  \"denominator_source\": \"footfall\",\n  \"owner\": \"Head Office\",\n  \"effective_from\": \"2026-12-01\",\n  \"restate_existing\": false\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/kpi-definitions",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "kpi-definitions"]
+        }
+      }
+    },
+    {
+      "name": "8. Admin Restatement Without Role (403 Forbidden)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Role", "value": "store_manager" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kpi_id\": \"ATV\",\n  \"kpi_version\": 2,\n  \"start_date\": \"2026-12-01\",\n  \"end_date\": \"2026-12-01\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/restatements",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "restatements"]
+        }
+      }
+    },
+    {
+      "name": "9. Admin Restatement With Admin Role (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Role", "value": "admin" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kpi_id\": \"ATV\",\n  \"kpi_version\": 2,\n  \"start_date\": \"2026-12-01\",\n  \"end_date\": \"2026-12-01\",\n  \"reason\": \"Backfill ATV v2 footfall denominator\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/admin/restatements",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "admin", "restatements"]
+        }
+      }
+    }
+  ]
+}

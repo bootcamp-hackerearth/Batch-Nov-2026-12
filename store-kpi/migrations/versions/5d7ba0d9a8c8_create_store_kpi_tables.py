@@ -74,7 +74,6 @@ def upgrade():
     sa.Column('computed_at', sa.DateTime(), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
     sa.CheckConstraint("status IN ('ON_TRACK', 'WATCH', 'OFF_TRACK', 'INCOMPLETE', 'NO_TARGET')", name='chk_kpi_value_status'),
     sa.CheckConstraint("value IS NOT NULL OR status NOT IN ('ON_TRACK', 'WATCH', 'OFF_TRACK')", name='chk_kpi_value_null_consistency'),
-    sa.CheckConstraint('kpi_version >= 1', name='chk_kpi_value_version'),
     sa.ForeignKeyConstraint(['kpi_id', 'kpi_version'], ['kpi_definition.kpi_id', 'kpi_definition.version'], name='fk_kpi_value_definition', onupdate='CASCADE', ondelete='RESTRICT'),
     sa.ForeignKeyConstraint(['store_id'], ['store.store_id'], onupdate='CASCADE', ondelete='RESTRICT'),
     sa.PrimaryKeyConstraint('store_id', 'business_date', 'kpi_id', 'kpi_version')

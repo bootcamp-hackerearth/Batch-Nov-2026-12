@@ -188,7 +188,6 @@ class KPIValueORM(Base):
             ondelete="RESTRICT",
             name="fk_kpi_value_definition",
         ),
-        CheckConstraint("kpi_version >= 1", name="chk_kpi_value_version"),
         CheckConstraint(
             "status IN ('ON_TRACK', 'WATCH', 'OFF_TRACK', 'INCOMPLETE', 'NO_TARGET')",
             name="chk_kpi_value_status",
