@@ -21,4 +21,4 @@ def compute_fair_comparison_index(
     if format_median == 0:
         raise ZeroDivisionError("Format median cannot be 0")
 
-    return 100.0 * (store_value / format_median)
+    return 100.0 * (store_value / format_median) 
