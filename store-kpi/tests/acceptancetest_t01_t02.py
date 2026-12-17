@@ -1,11 +1,12 @@
+import os
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
@@ -21,22 +22,22 @@ from db.models import (
     TargetORM,
 )
 
+load_dotenv(ROOT_DIR / ".env")
 
-@pytest.fixture
+
+@pytest.fixture(scope="function")
 def t01_t02_client():
-    engine = create_engine(
-        "sqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-        future=True,
-    )
-    Base.metadata.create_all(engine)
-    SessionLocal = sessionmaker(
-        bind=engine,
-        autoflush=False,
-        autocommit=False,
-        expire_on_commit=False,
-    )
+    """Flask test client backed by MySQL (DATABASE_URL from .env)."""
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not set in .env")
+
+    engine = create_engine(database_url, future=True)
+    Base.metadata.create_all(engine)  # ensures the 5 tables exist (safe if already created)
+
+    connection = engine.connect()
+    transaction = connection.begin()  # outer transaction rolled back after each test
+    SessionLocal = sessionmaker(bind=connection, future=True)
 
     session = SessionLocal()
     try:
@@ -104,7 +105,7 @@ def t01_t02_client():
                 },
             )
         )
-        session.commit()
+        session.flush()
     finally:
         session.close()
 
@@ -112,8 +113,13 @@ def t01_t02_client():
     app = create_app(session_factory=SessionLocal, reference_clock=fixed_clock)
     app.config["TESTING"] = True
 
-    with app.test_client() as client:
-        yield client
+    try:
+        with app.test_client() as client:
+            yield client
+    finally:
+        transaction.rollback()  # undo test inserts so your seeded MySQL data stays clean
+        connection.close()
+        engine.dispose()
 
 
 def test_t01_conversion_rate_calculation(t01_t02_client):
