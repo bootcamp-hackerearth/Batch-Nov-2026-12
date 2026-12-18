@@ -20,6 +20,8 @@ class Config:
     TIMEZONE = os.getenv("TIMEZONE", "Asia/Kolkata")
 
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key")
+    # Database configuration
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
 
 
 class DevelopmentConfig(Config):
