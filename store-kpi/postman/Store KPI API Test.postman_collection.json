@@ -1,0 +1,509 @@
+{
+  "info": {
+    "_postman_id": "3fa5f8eb-3c8a-43d0-bb97-10b1cd88578e",
+    "name": "Store KPI API Test",
+    "description": "# Store KPI API Test Collection\n\nThis collection is designed to test the REST APIs of the Store Performance Analytics and KPI Reporting System.\n\n## Base URL\n\n`{{base_url}}`\n\n## Environment\n\nStore KPI Local\n\n## API Modules\n\n1. **Store APIs**\n    \n    - Retrieve store KPIs\n        \n    - Retrieve KPI trends\n        \n    - Retrieve fair store comparisons\n        \n2. **Regional APIs**\n    \n    - Retrieve regional store rankings\n        \n    - Validate KPI ranking logic\n        \n3. **Admin APIs**\n    \n    - Create new KPI definitions and versions\n        \n    - Perform KPI restatements\n        \n    - Validate admin authorization\n        \n\n## Testing Coverage\n\n- Successful API requests\n    \n- Request parameter validation\n    \n- Missing and invalid input handling\n    \n- HTTP status code validation\n    \n- Error response validation\n    \n- Database-related scenarios\n    \n- KPI computation and comparison logic\n    \n- Admin authorization\n    \n\n## Expected Results\n\nEach API request is validated against its expected HTTP status code, response structure, business rules, and error handling.\n\n## Execution\n\nSelect the `Store KPI Local` environment and run the collection using Postman's Collection Runner.\n\n**Project:** Store Performance Analytics and KPI Reporting",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60098558",
+    "_collection_link": "https://go.postman.co/collection/60098558-3fa5f8eb-3c8a-43d0-bb97-10b1cd88578e?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Store",
+      "item": [
+        {
+          "name": "get kpis",
+          "item": [
+            {
+              "name": "Get Store Kpis",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/stores/S001/kpis?date=2026-12-17",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stores",
+                    "S001",
+                    "kpis"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "2026-12-17"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Missing date param",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/stores/S001/kpis",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stores",
+                    "S001",
+                    "kpis"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Future date",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/stores/S001/kpis?date=2026-12-20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stores",
+                    "S001",
+                    "kpis"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "2026-12-20"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "7day_trend",
+          "item": [
+            {
+              "name": "store kpi trend",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/stores/S001/trend?kpi=sales_per_sqft&days=7",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stores",
+                    "S001",
+                    "trend"
+                  ],
+                  "query": [
+                    {
+                      "key": "kpi",
+                      "value": "sales_per_sqft"
+                    },
+                    {
+                      "key": "days",
+                      "value": "7"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Missing KPI",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/stores/S001/trend?days=7",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stores",
+                    "S001",
+                    "trend"
+                  ],
+                  "query": [
+                    {
+                      "key": "days",
+                      "value": "7"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown Stores",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/stores/UNKNOWN/trend?kpi=sales_per_sqft&days=7",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stores",
+                    "UNKNOWN",
+                    "trend"
+                  ],
+                  "query": [
+                    {
+                      "key": "kpi",
+                      "value": "sales_per_sqft"
+                    },
+                    {
+                      "key": "days",
+                      "value": "7"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Fair comparison",
+          "item": [
+            {
+              "name": "get store comparison",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/stores/{{store_id}}/comparison?date={{business_date}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stores",
+                    "{{store_id}}",
+                    "comparison"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "{{business_date}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Date validation error",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/stores/S001/comparison",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "stores",
+                    "S001",
+                    "comparison"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "admin",
+      "item": [
+        {
+          "name": "New kpi version",
+          "item": [
+            {
+              "name": "create new version",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"kpi_id\": \"sales_per_sqft\",\n    \"formula\": \"net_sales / net_sales\",\n    \"numerator_source\": \"net_sales\",\n    \"denominator_source\": \"net_sales\",\n    \"effective_from\": \"2026-12-01\",\n    \"owner\": \"Finance Team\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/kpi-definitions",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "kpi-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invalid json",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"kpi_id\": \"sales_per_sqft\",",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/kpi-definitions",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "kpi-definitions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Missing Kpi id",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "restatement",
+          "item": [
+            {
+              "name": "succesfull restatement",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-User-Role",
+                    "value": "admin"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"kpi_id\": \"sales_per_sqft\",\n    \"from\": \"2026-12-10\",\n    \"to\": \"2026-12-17\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/restatements",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "restatements"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Missing Admin Header",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"kpi_id\": \"sales_per_sqft\",\n    \"from\": \"2026-12-10\",\n    \"to\": \"2026-12-15\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/restatements",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "restatements"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Invalid Admin Role",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-User-Role",
+                    "value": "user"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"kpi_id\": \"sales_per_sqft\",\n    \"from\": \"2026-12-10\",\n    \"to\": \"2026-12-15\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/restatements",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "restatements"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Regions",
+      "item": [
+        {
+          "name": "get region ranking",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/regions/{{region}}/ranking?kpi={{kpi_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "regions",
+                "{{region}}",
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "kpi",
+                  "value": "{{kpi_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "New Request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/regions/{{region}}/ranking?kpi=labour_pct",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "regions",
+                "{{region}}",
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "kpi",
+                  "value": "labour_pct"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing kpi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/regions/{{region}}/ranking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "regions",
+                "{{region}}",
+                "ranking"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

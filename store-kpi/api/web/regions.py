@@ -1,10 +1,9 @@
 
 from datetime import date
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from sqlalchemy import select, func
 
-from database.connection import SessionLocal
 from database.db_models import (
     StoreModel,
     KPIValueModel,
@@ -12,6 +11,10 @@ from database.db_models import (
 )
 
 regions_bp = Blueprint("regions", __name__)
+
+
+def get_session_factory():
+    return current_app.config["SESSION_FACTORY"]
 
 
 # ==========================================
@@ -70,7 +73,7 @@ def get_region_ranking(region):
 
     # 3. Open database session
 
-    with SessionLocal() as session:
+    with get_session_factory()() as session:
 
         # 4. Check whether region exists
 
@@ -112,7 +115,6 @@ def get_region_ranking(region):
         higher_is_better = kpi_definition.higher_is_better
 
         # 7. Find the latest completed business date
-        # for this KPI version in this region
 
         latest_date_statement = (
             select(
@@ -145,8 +147,7 @@ def get_region_ranking(region):
                 "No KPI data available for this region"
             )
 
-        # 8. Retrieve KPI values for all stores
-        # on the same business date
+        # 8. Retrieve KPI values
 
         ranking_statement = (
             select(
@@ -179,7 +180,6 @@ def get_region_ranking(region):
         )
 
         # 10. Assign ranks
-        # Equal values receive the same rank.
 
         ranking = []
         previous_value = None

@@ -1,11 +1,11 @@
 
 from datetime import date, timedelta
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from sqlalchemy import select
+
 from comparison.fair import fair_comparison
 
-from database.connection import SessionLocal
 from database.db_models import (
     StoreModel,
     KPIValueModel,
@@ -58,6 +58,7 @@ def validate_trend_parameters(kpi_id, requested_days):
 # ==========================================
 
 def success(data, message="Success"):
+
     return jsonify({
         "success": True,
         "message": message,
@@ -66,6 +67,7 @@ def success(data, message="Success"):
 
 
 def failure(message, status_code):
+
     return jsonify({
         "success": False,
         "message": message
@@ -95,7 +97,7 @@ def get_store_kpis(store_id):
 
     # 2. Open database session
 
-    with SessionLocal() as session:
+    with current_app.config["SESSION_FACTORY"]() as session:
 
         # 3. Check whether store exists
 
@@ -204,7 +206,7 @@ def get_store_trend(store_id):
 
     # 4. Open database session
 
-    with SessionLocal() as session:
+    with current_app.config["SESSION_FACTORY"]() as session:
 
         # 5. Check whether store exists
 
@@ -288,6 +290,7 @@ def get_store_trend(store_id):
 def get_store_comparison(store_id):
 
     # 1. Validate business date
+
     requested_date = request.args.get("date")
 
     business_date, error_message, status_code = (
@@ -298,15 +301,18 @@ def get_store_comparison(store_id):
         return failure(error_message, status_code)
 
     # 2. Open database session
-    with SessionLocal() as session:
+
+    with current_app.config["SESSION_FACTORY"]() as session:
 
         # 3. Check whether requested store exists
+
         store = session.get(StoreModel, store_id)
 
         if store is None:
             return failure("Unknown store", 404)
 
         # 4. Retrieve all stores belonging to same format
+
         stores = session.scalars(
             select(StoreModel).where(
                 StoreModel.format == store.format
@@ -314,6 +320,7 @@ def get_store_comparison(store_id):
         ).all()
 
         # 5. Check minimum store requirement
+
         if len(stores) < 3:
             return failure(
                 "Format has fewer than 3 stores",
@@ -321,6 +328,7 @@ def get_store_comparison(store_id):
             )
 
         # 6. Find KPI definitions effective on requested date
+
         definitions = session.scalars(
             select(KPIDefinitionModel)
             .where(
@@ -334,13 +342,16 @@ def get_store_comparison(store_id):
         ).all()
 
         # Keep the latest effective definition for each KPI
+
         active_versions = {}
 
         for definition in definitions:
+
             if definition.kpi_id not in active_versions:
                 active_versions[definition.kpi_id] = definition.version
 
-        # 7. Retrieve KPI values for the selected stores and date
+        # 7. Retrieve KPI values for selected stores and date
+
         computed_values = session.scalars(
             select(KPIValueModel).where(
                 KPIValueModel.store_id.in_(
@@ -351,11 +362,13 @@ def get_store_comparison(store_id):
         ).all()
 
         # 8. Calculate comparison for each active KPI
+
         comparison = []
 
         for kpi_id, version in active_versions.items():
 
             # Keep only the correct KPI version
+
             kpi_records = [
                 result for result in computed_values
                 if (
@@ -387,9 +400,13 @@ def get_store_comparison(store_id):
             })
 
         # 9. Return API response
-        return success({
-            "store_id": store_id,
-            "date": business_date.isoformat(),
-            "format": store.format,
-            "comparison": comparison
-        }, "Store comparison retrieved successfully")
+
+        return success(
+            {
+                "store_id": store_id,
+                "date": business_date.isoformat(),
+                "format": store.format,
+                "comparison": comparison
+            },
+            "Store comparison retrieved successfully"
+        )
