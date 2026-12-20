@@ -34,5 +34,9 @@ store-kpi/
 ├── tests/        # Test suite T-01 to T-08
 └── scripts/      # make_synthetic.py (30 stores, 400 days, seed 42)
 
-#To run the file 
+#To run the CLI file 
 #python -m pytest -v
+
+To run sprint 2:
+python run_api.py
+python -m pytest tests/acceptancetest_t01_t02.py tests/acceptancetest_t03_t04.py tests/acceptancetest_t05_t06.py tests/acceptancetest_t07_t08.py tests/acceptancetest_t09_t10.py -v
