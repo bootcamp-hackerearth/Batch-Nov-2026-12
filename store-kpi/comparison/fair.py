@@ -43,6 +43,11 @@ def calculate_fair_comparison(stores, kpi_values, store_id, kpi_id, business_dat
         if store.store_id in values
     ]
 
+    if len(format_values) < MIN_FORMAT_STORES:
+        raise InsufficientStoresError(
+            "At least 3 stores with valid KPI values are required."
+        )
+
     # Calculate format median
     format_median = median(format_values)
 

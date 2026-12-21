@@ -4,6 +4,7 @@ from math import inf
 # Enforce business requirement R-02
 def _determine_status(value: float, target_value: float, higher_is_better: bool) -> str:
     """R-02: on_track >= 98%, watch 90 to 97.99%, off_track below 90%."""
+    target_value = float(target_value)
     if target_value <= 0:
         raise ValueError("Target value must be greater than zero")
 
