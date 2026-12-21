@@ -68,8 +68,6 @@ class KPIDefinitionModel(Base):
         nullable=False
     )
 
-    # Additional fields used by your current
-    # KPI computation implementation.
     numerator_source: Mapped[str] = mapped_column(
         String(100),
         nullable=False
@@ -113,6 +111,7 @@ class StoreModel(Base):
         Date,
         nullable=False
     )
+    country = mapped_column(String(50))
 
 
 # ==========================================

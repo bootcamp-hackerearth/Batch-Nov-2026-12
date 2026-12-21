@@ -1,12 +1,9 @@
-
 from datetime import date
 from decimal import Decimal
 from uuid import uuid4
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app
 from sqlalchemy import select
-
-from database.connection import SessionLocal
 
 from database.db_models import (
     StoreDailyInputModel,
@@ -73,7 +70,7 @@ def add_kpi_definition():
         )
 
     try:
-        with SessionLocal() as session:
+        with current_app.config["SESSION_FACTORY"]() as session:
 
             new_kpi = create_new_kpi_version(
                 session=session,
@@ -149,7 +146,7 @@ def create_restatement():
     # 4. Database operations
 
     try:
-        with SessionLocal.begin() as session:
+        with current_app.config["SESSION_FACTORY"].begin() as session:
 
             # Retrieve daily inputs
 
@@ -190,11 +187,9 @@ def create_restatement():
                     select(KPIDefinitionModel)
                     .where(
                         KPIDefinitionModel.kpi_id == kpi_id,
-                        KPIDefinitionModel.effective_from
-                        <= raw_input.business_date
+                    
                     )
                     .order_by(
-                        KPIDefinitionModel.effective_from.desc(),
                         KPIDefinitionModel.version.desc()
                     )
                 ).first()
@@ -245,7 +240,7 @@ def create_restatement():
 
                 computed_count += 1
 
-            # Commit is handled by SessionLocal.begin()
+            # Commit is handled by SESSION_FACTORY.begin()
 
         # 5. Return response
 
