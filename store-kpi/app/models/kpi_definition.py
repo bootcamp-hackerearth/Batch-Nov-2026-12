@@ -6,13 +6,13 @@ class KPIDefinitionModel(Base):
 
     kpi_id = Column(String(50), primary_key=True)
     version = Column(Integer, primary_key=True)
-    name = Column(Text)
+    name = Column(String(60))
     formula = Column(Text)
-    numerator_source = Column(Text)
-    denominator_source = Column(Text)
-    unit = Column(Text)
+    numerator_source = Column(String(30))
+    denominator_source = Column(String(30))
+    unit = Column(String(30))
     higher_is_better = Column(Boolean)
-    owner = Column(Text)
+    owner = Column(String(60))
     effective_from = Column(Date)
 
 if __name__ == "__main__":
