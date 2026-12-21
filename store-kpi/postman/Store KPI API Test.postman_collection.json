@@ -39,7 +39,61 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "Get Store Kpis",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/stores/S001/kpis?date=2026-12-17",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "stores",
+                        "S001",
+                        "kpis"
+                      ],
+                      "query": [
+                        {
+                          "key": "date",
+                          "value": "2026-12-17"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:29:47 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "2102"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"data\": {\n    \"date\": \"2026-12-17\",\n    \"kpis\": [\n      {\n        \"computed_at\": \"2026-12-18T18:29:03\",\n        \"kpi_id\": \"avg_transaction_value\",\n        \"name\": \"Average Transaction Value\",\n        \"status\": \"ON_TRACK\",\n        \"unit\": \"currency\",\n        \"value\": 666.67,\n        \"version\": 1\n      },\n      {\n        \"computed_at\": \"2026-12-18T18:29:03\",\n        \"kpi_id\": \"conversion_rate\",\n        \"name\": \"Conversion Rate\",\n        \"status\": \"ON_TRACK\",\n        \"unit\": \"percentage\",\n        \"value\": 37.5,\n        \"version\": 1\n      },\n      {\n        \"computed_at\": \"2026-12-18T18:29:03\",\n        \"kpi_id\": \"in_stock_rate\",\n        \"name\": \"In Stock Rate\",\n        \"status\": \"ON_TRACK\",\n        \"unit\": \"percentage\",\n        \"value\": 96,\n        \"version\": 1\n      },\n      {\n        \"computed_at\": \"2026-12-18T18:29:03\",\n        \"kpi_id\": \"labour_pct\",\n        \"name\": \"Labour Percentage\",\n        \"status\": \"ON_TRACK\",\n        \"unit\": \"percentage\",\n        \"value\": 15,\n        \"version\": 1\n      },\n      {\n        \"computed_at\": \"2026-12-18T18:29:03\",\n        \"kpi_id\": \"sales_per_sqft\",\n        \"name\": \"Sales Per Square Foot\",\n        \"status\": \"ON_TRACK\",\n        \"unit\": \"currency/sqft\",\n        \"value\": 120,\n        \"version\": 1\n      },\n      {\n        \"computed_at\": \"2026-12-18T20:21:29\",\n        \"kpi_id\": \"sales_per_sqft\",\n        \"name\": \"Sales Per Square Foot\",\n        \"status\": \"OFF_TRACK\",\n        \"unit\": \"currency/sqft\",\n        \"value\": 1,\n        \"version\": 2\n      },\n      {\n        \"computed_at\": \"2026-12-22T01:42:39\",\n        \"kpi_id\": \"sales_per_sqft\",\n        \"name\": \"Sales Per Square Foot\",\n        \"status\": \"OFF_TRACK\",\n        \"unit\": \"currency/sqft\",\n        \"value\": 0.004,\n        \"version\": 3\n      },\n      {\n        \"computed_at\": \"2026-12-18T18:29:03\",\n        \"kpi_id\": \"shrink_pct\",\n        \"name\": \"Shrink Percentage\",\n        \"status\": \"ON_TRACK\",\n        \"unit\": \"percentage\",\n        \"value\": 1,\n        \"version\": 1\n      }\n    ],\n    \"store_id\": \"S001\"\n  },\n  \"message\": \"Store KPIs retrieved successfully\",\n  \"success\": true\n}"
+                }
+              ]
             },
             {
               "name": "Missing date param",
@@ -60,7 +114,55 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "Missing date param",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/stores/S001/kpis",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "stores",
+                        "S001",
+                        "kpis"
+                      ]
+                    }
+                  },
+                  "status": "BAD REQUEST",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:29:57 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "72"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"date query parameter is required\",\n  \"success\": false\n}"
+                }
+              ]
             },
             {
               "name": "Future date",
@@ -87,7 +189,61 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "Future date",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/stores/S001/kpis?date=2026-12-25",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "stores",
+                        "S001",
+                        "kpis"
+                      ],
+                      "query": [
+                        {
+                          "key": "date",
+                          "value": "2026-12-25"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "UNPROCESSABLE ENTITY",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:30:05 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "81"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"Only completed business dates are allowed\",\n  \"success\": false\n}"
+                }
+              ]
             }
           ]
         },
@@ -123,7 +279,65 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "store kpi trend",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/stores/S001/trend?kpi=sales_per_sqft&days=7",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "stores",
+                        "S001",
+                        "trend"
+                      ],
+                      "query": [
+                        {
+                          "key": "kpi",
+                          "value": "sales_per_sqft"
+                        },
+                        {
+                          "key": "days",
+                          "value": "7"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:30:13 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "485"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"data\": {\n    \"days\": 7,\n    \"kpi_id\": \"sales_per_sqft\",\n    \"store_id\": \"S001\",\n    \"trend\": [\n      {\n        \"date\": \"2026-12-17\",\n        \"status\": \"ON_TRACK\",\n        \"value\": 120\n      },\n      {\n        \"date\": \"2026-12-17\",\n        \"status\": \"OFF_TRACK\",\n        \"value\": 1\n      },\n      {\n        \"date\": \"2026-12-17\",\n        \"status\": \"OFF_TRACK\",\n        \"value\": 0.004\n      }\n    ]\n  },\n  \"message\": \"Store KPI trend retrieved successfully\",\n  \"success\": true\n}"
+                }
+              ]
             },
             {
               "name": "Missing KPI",
@@ -150,7 +364,61 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "Missing KPI",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/stores/S001/trend?days=7",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "stores",
+                        "S001",
+                        "trend"
+                      ],
+                      "query": [
+                        {
+                          "key": "days",
+                          "value": "7"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "BAD REQUEST",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:30:19 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "71"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"kpi query parameter is required\",\n  \"success\": false\n}"
+                }
+              ]
             },
             {
               "name": "Unknown Stores",
@@ -181,7 +449,65 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "Unknown Stores",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/stores/UNKNOWN/trend?kpi=sales_per_sqft&days=7",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "stores",
+                        "UNKNOWN",
+                        "trend"
+                      ],
+                      "query": [
+                        {
+                          "key": "kpi",
+                          "value": "sales_per_sqft"
+                        },
+                        {
+                          "key": "days",
+                          "value": "7"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "NOT FOUND",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:30:31 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "53"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"Unknown store\",\n  \"success\": false\n}"
+                }
+              ]
             }
           ]
         },
@@ -213,7 +539,61 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "get store comparison",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/stores/{{store_id}}/comparison?date={{business_date}}",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "stores",
+                        "{{store_id}}",
+                        "comparison"
+                      ],
+                      "query": [
+                        {
+                          "key": "date",
+                          "value": "{{business_date}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:30:39 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "649"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"data\": {\n    \"comparison\": [\n      {\n        \"index\": 95.24,\n        \"kpi_id\": \"avg_transaction_value\"\n      },\n      {\n        \"index\": 100,\n        \"kpi_id\": \"conversion_rate\"\n      },\n      {\n        \"index\": 100,\n        \"kpi_id\": \"in_stock_rate\"\n      },\n      {\n        \"index\": 100,\n        \"kpi_id\": \"labour_pct\"\n      },\n      {\n        \"index\": 100,\n        \"kpi_id\": \"sales_per_sqft\"\n      },\n      {\n        \"index\": 100,\n        \"kpi_id\": \"shrink_pct\"\n      }\n    ],\n    \"date\": \"2026-12-17\",\n    \"format\": \"Medium\",\n    \"store_id\": \"S001\"\n  },\n  \"message\": \"Store comparison retrieved successfully\",\n  \"success\": true\n}"
+                }
+              ]
             },
             {
               "name": "Date validation error",
@@ -234,7 +614,55 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "Date validation error",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/stores/S001/comparison",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "stores",
+                        "S001",
+                        "comparison"
+                      ]
+                    }
+                  },
+                  "status": "BAD REQUEST",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:30:47 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "72"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"date query parameter is required\",\n  \"success\": false\n}"
+                }
+              ]
             }
           ]
         }
@@ -273,7 +701,63 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "create new version",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"kpi_id\": \"conversion_rate\",\n    \"formula\": \"net_sales/net_sales\",\n    \"numerator_source\": \"net_sales\",\n    \"denominator_source\": \"net_sales\",\n    \"effective_from\": \"2026-12-01\",\n    \"owner\": \"Finance Team\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/admin/kpi-definitions",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "kpi-definitions"
+                      ]
+                    }
+                  },
+                  "status": "CREATED",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:32:03 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "50"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"kpi_id\": \"conversion_rate\",\n  \"version\": 2\n}"
+                }
+              ]
             },
             {
               "name": "invalid json",
@@ -302,18 +786,148 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "invalid json",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"kpi_id\": \"sales_per_sqft\",",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/admin/kpi-definitions",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "kpi-definitions"
+                      ]
+                    }
+                  },
+                  "status": "BAD REQUEST",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:32:24 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "64"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"Valid JSON body required\",\n  \"success\": false\n}"
+                }
+              ]
             },
             {
               "name": "Missing Kpi id",
               "request": {
                 "method": "POST",
                 "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"formula\": \"net_sales / selling_area_sqft\",\n    \"numerator_source\": \"net_sales\",\n    \"denominator_source\": \"selling_area_sqft\",\n    \"effective_from\": \"2026-12-01\",\n    \"owner\": \"Finance Team\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
-                  "raw": ""
+                  "raw": "{{base_url}}/api/v1/admin/kpi-definitions",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "kpi-definitions"
+                  ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "Missing Kpi id",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"formula\": \"net_sales / selling_area_sqft\",\n    \"numerator_source\": \"net_sales\",\n    \"denominator_source\": \"selling_area_sqft\",\n    \"effective_from\": \"2026-12-01\",\n    \"owner\": \"Finance Team\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/admin/kpi-definitions",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "kpi-definitions"
+                      ]
+                    }
+                  },
+                  "status": "BAD REQUEST",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:32:31 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "58"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"kpi_id is required\",\n  \"success\": false\n}"
+                }
+              ]
             }
           ]
         },
@@ -356,7 +970,72 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "succesfull restatement",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "X-User-Role",
+                        "value": "admin"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"kpi_id\": \"sales_per_sqft\",\n    \"from\": \"2026-12-10\",\n    \"to\": \"2026-12-17\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/admin/restatements",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "restatements"
+                      ]
+                    }
+                  },
+                  "status": "ACCEPTED",
+                  "code": 202,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:32:43 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "112"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"job_id\": \"0dd5c5bd-6615-4766-8314-5e86e8dcc9ff\",\n  \"kpi_id\": \"sales_per_sqft\",\n  \"records_recomputed\": 3\n}"
+                }
+              ]
             },
             {
               "name": "Missing Admin Header",
@@ -385,7 +1064,63 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "Missing Admin Header",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"kpi_id\": \"sales_per_sqft\",\n    \"from\": \"2026-12-10\",\n    \"to\": \"2026-12-15\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/admin/restatements",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "restatements"
+                      ]
+                    }
+                  },
+                  "status": "FORBIDDEN",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:32:51 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "59"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"Admin role required\",\n  \"success\": false\n}"
+                }
+              ]
             },
             {
               "name": "Invalid Admin Role",
@@ -419,7 +1154,68 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "Invalid Admin Role",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "X-User-Role",
+                        "value": "user"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"kpi_id\": \"sales_per_sqft\",\n    \"from\": \"2026-12-10\",\n    \"to\": \"2026-12-15\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{base_url}}/api/v1/admin/restatements",
+                      "host": [
+                        "{{base_url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "restatements"
+                      ]
+                    }
+                  },
+                  "status": "FORBIDDEN",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Server",
+                      "value": "Werkzeug/3.1.9 Python/3.15.2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 21 Dec 2026 20:32:59 GMT"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "59"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "close"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"message\": \"Admin role required\",\n  \"success\": false\n}"
+                }
+              ]
             }
           ]
         }

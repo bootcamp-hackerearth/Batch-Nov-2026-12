@@ -26,6 +26,7 @@ def create_app(config_name="development", session_factory=None):
 
     app.register_blueprint(
         stores_bp,
+        
         url_prefix="/api/v1/stores"
     )
 

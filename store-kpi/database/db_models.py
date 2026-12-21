@@ -111,7 +111,7 @@ class StoreModel(Base):
         Date,
         nullable=False
     )
-    country = mapped_column(String(50))
+   
 
 
 # ==========================================
